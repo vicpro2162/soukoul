@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use App\Support\RedirectByRole;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -14,14 +15,27 @@ Route::get('/', function () {
     ]);
 });
 
+// Route /dashboard : redirige vers le bon dashboard selon le rôle.
 Route::get('/dashboard', function () {
-    return Inertia::render('Dashboard');
+    return redirect(RedirectByRole::routeFor(request()->user()));
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
+    // Profil
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // Dashboards temporaires par rôle (seront remplacés par de vrais contrôleurs)
+    Route::get('/admin/dashboard', fn () => Inertia::render('Dashboard/Admin'))->name('admin.dashboard');
+    Route::get('/directeur/dashboard', fn () => Inertia::render('Dashboard/Directeur'))->name('directeur.dashboard');
+    Route::get('/professeur/dashboard', fn () => Inertia::render('Dashboard/Professeur'))->name('professeur.dashboard');
+    Route::get('/etudiant/dashboard', fn () => Inertia::render('Dashboard/Etudiant'))->name('etudiant.dashboard');
+    Route::get('/candidat/dashboard', fn () => Inertia::render('Dashboard/Candidat'))->name('candidat.dashboard');
+    Route::get('/secretariat/dashboard', fn () => Inertia::render('Dashboard/Secretariat'))->name('secretariat.dashboard');
+    Route::get('/comptabilite/dashboard', fn () => Inertia::render('Dashboard/Comptabilite'))->name('comptabilite.dashboard');
+    Route::get('/surveillance/dashboard', fn () => Inertia::render('Dashboard/Surveillance'))->name('surveillance.dashboard');
+    Route::get('/editeur/dashboard', fn () => Inertia::render('Dashboard/Editeur'))->name('editeur.dashboard');
 });
 
 require __DIR__.'/auth.php';

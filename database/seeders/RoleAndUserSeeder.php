@@ -13,15 +13,15 @@ class RoleAndUserSeeder extends Seeder
     {
         // Création des rôles
         $roles = [
-            'Super Administrateur',
-            'Directeur académique',
-            'Professeur',
-            'Étudiant',
-            'Candidat',
-            'Secrétariat',
-            'Comptabilité',
-            'Surveillance',
-            'Éditeur',
+            'super-administrateur',
+            'directeur-academique',
+            'professeur',
+            'etudiant',
+            'candidat',
+            'secretariat',
+            'comptabilite',
+            'surveillance',
+            'editeur',
         ];
 
         foreach ($roles as $role) {
@@ -30,71 +30,22 @@ class RoleAndUserSeeder extends Seeder
 
         // Comptes de démonstration
         $users = [
-            [
-                'name' => 'Super Admin',
-                'email' => 'admin@esagnde.test',
-                'password' => 'password',
-                'role' => 'Super Administrateur',
-            ],
-            [
-                'name' => 'Directeur Académique',
-                'email' => 'directeur@esagnde.test',
-                'password' => 'password',
-                'role' => 'Directeur académique',
-            ],
-            [
-                'name' => 'Professeur Demo',
-                'email' => 'professeur@esagnde.test',
-                'password' => 'password',
-                'role' => 'Professeur',
-            ],
-            [
-                'name' => 'Étudiant Demo',
-                'email' => 'etudiant@esagnde.test',
-                'password' => 'password',
-                'role' => 'Étudiant',
-            ],
-            [
-                'name' => 'Candidat Demo',
-                'email' => 'candidat@esagnde.test',
-                'password' => 'password',
-                'role' => 'Candidat',
-            ],
-            [
-                'name' => 'Secrétariat',
-                'email' => 'secretariat@esagnde.test',
-                'password' => 'password',
-                'role' => 'Secrétariat',
-            ],
-            [
-                'name' => 'Comptabilité',
-                'email' => 'compta@esagnde.test',
-                'password' => 'password',
-                'role' => 'Comptabilité',
-            ],
-            [
-                'name' => 'Surveillance',
-                'email' => 'surveillance@esagnde.test',
-                'password' => 'password',
-                'role' => 'Surveillance',
-            ],
-            [
-                'name' => 'Éditeur',
-                'email' => 'editeur@esagnde.test',
-                'password' => 'password',
-                'role' => 'Éditeur',
-            ],
+            ['name' => 'Super Admin', 'email' => 'admin@esagnde.test', 'password' => 'password', 'role' => 'super-administrateur'],
+            ['name' => 'Directeur Académique', 'email' => 'directeur@esagnde.test', 'password' => 'password', 'role' => 'directeur-academique'],
+            ['name' => 'Professeur Demo', 'email' => 'professeur@esagnde.test', 'password' => 'password', 'role' => 'professeur'],
+            ['name' => 'Étudiant Demo', 'email' => 'etudiant@esagnde.test', 'password' => 'password', 'role' => 'etudiant'],
+            ['name' => 'Candidat Demo', 'email' => 'candidat@esagnde.test', 'password' => 'password', 'role' => 'candidat'],
+            ['name' => 'Secrétariat', 'email' => 'secretariat@esagnde.test', 'password' => 'password', 'role' => 'secretariat'],
+            ['name' => 'Comptabilité', 'email' => 'compta@esagnde.test', 'password' => 'password', 'role' => 'comptabilite'],
+            ['name' => 'Surveillance', 'email' => 'surveillance@esagnde.test', 'password' => 'password', 'role' => 'surveillance'],
+            ['name' => 'Éditeur', 'email' => 'editeur@esagnde.test', 'password' => 'password', 'role' => 'editeur'],
         ];
 
         foreach ($users as $userData) {
             $user = User::firstOrCreate(
                 ['email' => $userData['email']],
-                [
-                    'name' => $userData['name'],
-                    'password' => Hash::make($userData['password']),
-                ]
+                ['name' => $userData['name'], 'password' => Hash::make($userData['password'])]
             );
-
             $user->syncRoles([$userData['role']]);
         }
     }

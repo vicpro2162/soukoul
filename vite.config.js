@@ -10,4 +10,10 @@ export default defineConfig({
         }),
         react(),
     ],
+    resolve: {
+        dedupe: ['react', 'react-dom', '@headlessui/react'],
+    },
+    optimizeDeps: {
+        include: ['@headlessui/react'],
+    },
 });

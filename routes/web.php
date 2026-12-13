@@ -1,7 +1,11 @@
 <?php
 
 use App\Http\Controllers\Director\AcademicStructureController;
+use App\Http\Controllers\Admissions\AdmissionTrackingController;
+use App\Http\Controllers\Admissions\PublicAdmissionController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Secretariat\AdmissionApplicationController;
+use App\Http\Controllers\Student\FirstLoginController;
 use App\Support\RedirectByRole;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -16,12 +20,39 @@ Route::get('/', function () {
     ]);
 });
 
+Route::get('/admissions/preinscription', [PublicAdmissionController::class, 'create'])
+    ->name('admissions.create');
+Route::post('/admissions/preinscription', [PublicAdmissionController::class, 'store'])
+    ->middleware('throttle:admissions')
+    ->name('admissions.store');
+Route::post('/admissions/preinscription/renvoyer-verification', [PublicAdmissionController::class, 'resendVerification'])
+    ->middleware('throttle:admissions')
+    ->name('admissions.verification.resend');
+Route::get('/admissions/verification/{admissionApplication}', [PublicAdmissionController::class, 'verify'])
+    ->middleware(['signed', 'throttle:6,1'])
+    ->name('admissions.verification.confirm');
+Route::get('/admissions/suivi', [AdmissionTrackingController::class, 'show'])
+    ->name('admissions.track.show');
+Route::post('/admissions/suivi', [AdmissionTrackingController::class, 'check'])
+    ->middleware('throttle:5,1')
+    ->name('admissions.track.check');
+Route::post('/admissions/suivi/pieces', [AdmissionTrackingController::class, 'storeAttachments'])
+    ->middleware('throttle:admissions')
+    ->name('admissions.track.attachments.store');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/etudiant/premiere-connexion', [FirstLoginController::class, 'edit'])
+        ->name('student.first-login.edit');
+    Route::put('/etudiant/premiere-connexion', [FirstLoginController::class, 'update'])
+        ->name('student.first-login.update');
+});
+
 // Route /dashboard : redirige vers le bon dashboard selon le rôle.
 Route::get('/dashboard', function () {
     return redirect(RedirectByRole::routeFor(request()->user()));
-})->middleware(['auth', 'verified'])->name('dashboard');
+})->middleware(['auth', 'verified', 'student.credentials.completed'])->name('dashboard');
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'student.credentials.completed'])->group(function () {
     // Profil
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -74,6 +105,27 @@ Route::middleware('auth')->group(function () {
     Route::get('/secretariat/dashboard', fn () => Inertia::render('Dashboard/Secretariat'))
         ->middleware('role:secretariat')
         ->name('secretariat.dashboard');
+
+    Route::middleware('role:secretariat')
+        ->prefix('secretariat/admissions')
+        ->name('secretariat.admissions.')
+        ->group(function () {
+            Route::get('/', [AdmissionApplicationController::class, 'index'])->name('index');
+            Route::get('/{admissionApplication}', [AdmissionApplicationController::class, 'show'])
+                ->name('show');
+            Route::put('/{admissionApplication}/statut', [AdmissionApplicationController::class, 'updateStatus'])
+                ->name('status.update');
+            Route::get('/{admissionApplication}/pieces/{attachment}', [
+                AdmissionApplicationController::class,
+                'downloadAttachment',
+            ])->scopeBindings()->name('attachments.download');
+            Route::post('/{admissionApplication}/inscription', [AdmissionApplicationController::class, 'convert'])
+                ->name('enrollment.store');
+            Route::post('/{admissionApplication}/identifiants', [
+                AdmissionApplicationController::class,
+                'resendCredentials',
+            ])->name('credentials.resend');
+        });
 
     Route::get('/comptabilite/dashboard', fn () => Inertia::render('Dashboard/Comptabilite'))
         ->middleware('role:comptabilite')

@@ -1,5 +1,136 @@
 # Changelog technique — ESAG-NDE
 
+## Intervention : Socle P1 de préinscription et d’admission
+
+- Date : 2026-12-13
+- Version : non publiée
+- Module : M05 — Admissions; intégration avec M02 — Accès et sécurité et M06 — Structure pédagogique
+- Exigences concernées : parcours P1 demandé; divergence assumée avec F-M05-01/CU-15 et RG-03/D-01 du cahier, qui prévoient un compte candidat préalable. Les autres références détaillées sont à rapprocher du cahier complet.
+- Statut : implémenté et testé; validation finale réussie.
+- Branche Git : `develop`
+- Commit associé : en attente de création du commit local
+- Tag associé : aucun.
+
+### 1. Travail effectué
+
+- Ajout du dépôt public de préinscription sans compte candidat, avec choix de l’année et d’une formation/niveau publiés.
+- Les réponses publiques de dépôt restent identiques qu’une candidature active ou clôturée existe ou non, afin de ne pas divulguer son existence.
+- Vérification obligatoire de l’adresse par lien signé d’une heure; renvoi générique et limité pour les confirmations en attente.
+- Ajout d’un code de suivi de huit caractères (`A-Z`, `2-9`), remis par e-mail. La base conserve une empreinte HMAC-SHA-256 liée à `APP_KEY`, et non le code en clair.
+- Ajout de la consultation privée du statut par code, de l’historique des transitions et du dépôt de pièces complémentaires demandé par le secrétariat.
+- Implémentation des états Soumis, À compléter, En examen, Accepté et Refusé, avec état interne Inscrit après conversion. Les changements et messages sont historisés; le candidat ne peut pas reprendre lui-même l’examen.
+- Ajout des pages de traitement du secrétariat, des notifications e-mail et du téléchargement de pièces réservé au rôle `secretariat`.
+- Après acceptation, conversion transactionnelle du dossier en compte, rôle étudiant, fiche et inscription. Matricule `AAAA-NNNN`, compteur verrouillé par année académique.
+- Ajout d’un mot de passe provisoire unique, transmis par e-mail et valable 24 heures. Première connexion forcée : confirmation de l’adresse vérifiée et choix d’un nouveau mot de passe; ensuite, connexion par e-mail. La réinitialisation par lien permet aussi de terminer la première connexion après expiration.
+- Ajout de commentaires courts en français pour les règles métier non évidentes; organisation des contrôleurs et pages par rôle pour les espaces concernés.
+- Les pièces sont facultatives au dépôt initial; PDF/JPEG/PNG, 10 Mo maximum par fichier, sur le disque privé Laravel. Le suivi expire 12 mois après une décision finale; un refus libère l’adresse pour une nouvelle demande sur la même année.
+- Les choix métier et l’écart au cahier sont documentés dans `DECISIONS-TECHNIQUES.md`. Aucune migration n’a été exécutée sur une base persistante.
+
+### 2. Fichiers créés
+
+**Contrôleurs, validation, modèles et services**
+
+- `app/Http/Controllers/Admissions/PublicAdmissionController.php` — affichage, dépôt, confirmation d’adresse et renvoi de vérification.
+- `app/Http/Controllers/Admissions/AdmissionTrackingController.php` — vérification du code, consultation et dépôt des pièces demandées.
+- `app/Http/Controllers/Secretariat/AdmissionApplicationController.php` — liste, examen, téléchargements, conversion et renvoi d’identifiants.
+- `app/Http/Controllers/Student/FirstLoginController.php` — confirmation des identifiants étudiants à la première connexion.
+- `app/Http/Middleware/RequireStudentFirstLoginCompletion.php` — bloque les routes métier tant que les identifiants provisoires ne sont pas remplacés.
+- `app/Http/Requests/StoreAdmissionApplicationRequest.php` — validation des préinscriptions et pièces initiales.
+- `app/Http/Requests/UploadAdmissionAttachmentsRequest.php` — autorisation par session/code et validation des pièces demandées.
+- `app/Http/Requests/ReviewAdmissionApplicationRequest.php` — validation du statut et du message du secrétariat.
+- `app/Http/Requests/CompleteStudentCredentialsRequest.php` — validation de l’e-mail confirmé et du nouveau mot de passe.
+- `app/Models/AdmissionApplication.php` — dossier et états de candidature.
+- `app/Models/AdmissionApplicationHistory.php` — historique des statuts.
+- `app/Models/AdmissionAttachment.php` — métadonnées des pièces privées.
+- `app/Models/Student.php` — fiche étudiant et matricule.
+- `app/Models/StudentEnrollment.php` — inscription d’un étudiant à une classe et année.
+- `app/Services/Admissions/AdmissionWorkflow.php` — transitions autorisées, historique et durée de suivi.
+- `app/Services/Admissions/TrackingCodeService.php` — génération et empreinte des codes.
+- `app/Services/Admissions/StudentEnrollmentService.php` — conversion transactionnelle, compteur annuel et identifiants provisoires.
+- `app/Services/Admissions/AttachmentStorageService.php` — stockage privé et nettoyage si l’écriture en base échoue.
+
+**Courriels, interfaces, migrations et tests**
+
+- `app/Mail/AdmissionTrackingCode.php` — confirmation d’adresse et code de suivi.
+- `app/Mail/AdmissionStatusUpdated.php` — notification de changement de statut.
+- `app/Mail/StudentTemporaryCredentials.php` — transmission des identifiants provisoires.
+- `resources/views/emails/admissions/tracking-code.blade.php` — courriel de vérification et de suivi.
+- `resources/views/emails/admissions/status-updated.blade.php` — courriel d’évolution du dossier.
+- `resources/views/emails/students/temporary-credentials.blade.php` — courriel d’accès initial étudiant.
+- `resources/js/Pages/Admissions/PreRegister.jsx` — formulaire public et renvoi de confirmation.
+- `resources/js/Pages/Admissions/Track.jsx` — consultation par code et dépôt de pièces.
+- `resources/js/Pages/Secretariat/Admissions/Index.jsx` — liste des dossiers pour le secrétariat.
+- `resources/js/Pages/Secretariat/Admissions/Show.jsx` — examen, décision et conversion d’un dossier.
+- `resources/js/Pages/Etudiant/FirstLogin.jsx` — confirmation de l’e-mail et remplacement du mot de passe provisoire.
+- `resources/js/Pages/Dashboard/Secretariat.jsx` — accès du secrétariat à ses dossiers.
+- `database/migrations/2026_12_13_125017_create_admission_applications_table.php` — table des dossiers et unicité année/adresse active.
+- `database/migrations/2026_12_13_125028_create_admission_application_histories_table.php` — journal des changements.
+- `database/migrations/2026_12_13_125036_create_admission_attachments_table.php` — métadonnées des pièces.
+- `database/migrations/2026_12_13_125041_create_students_table.php` — fiches et matricules étudiants.
+- `database/migrations/2026_12_13_125046_create_student_enrollments_table.php` — inscriptions annuelles.
+- `database/migrations/2026_12_13_125110_add_student_credentials_to_users_table.php` — état et expiration des identifiants provisoires.
+- `database/migrations/2026_12_13_125117_add_student_number_sequence_to_academic_years_table.php` — compteur annuel des matricules.
+- `database/factories/AdmissionApplicationFactory.php` — dossiers d’admission pour les tests.
+- `database/factories/AcademicYearFactory.php`, `FormationFactory.php`, `SchoolClassFactory.php` — données pédagogiques de test.
+- `tests/Feature/AdmissionWorkflowTest.php` — tests du parcours, des rôles, des transitions, des pièces et de la première connexion.
+
+### 3. Fichiers modifiés
+
+- `app/Http/Controllers/Auth/AuthenticatedSessionController.php` — redirection immédiate vers la première connexion étudiant.
+- `app/Http/Controllers/Auth/NewPasswordController.php` — finalise aussi l’état de première connexion après une réinitialisation autorisée.
+- `app/Http/Requests/Auth/LoginRequest.php` et `resources/js/Pages/Auth/Login.jsx` — connexion provisoire par matricule, puis par e-mail.
+- `app/Models/User.php` — relation étudiant, casts et masquage des marqueurs de première connexion.
+- `app/Models/AcademicYear.php` — cast entier du compteur de matricules.
+- `app/Models/Formation.php` et `app/Models/SchoolClass.php` — support des factories utilisées dans les tests.
+- `app/Providers/AppServiceProvider.php` — limitation des dépôts/renvois par IP et adresse.
+- `bootstrap/app.php` — alias du middleware de première connexion.
+- `routes/auth.php` — permet la déconnexion pendant la première connexion, tout en protégeant les autres routes d’authentification.
+- `routes/web.php` — routes publiques, étudiant et secrétariat, avec middlewares et limitation de débit.
+- `resources/js/Pages/Welcome.jsx` — liens vers préinscription et suivi.
+- `CHANGELOG.md`, `docs/development/ARCHITECTURE.md`, `ROADMAP.md` et `DECISIONS-TECHNIQUES.md` — état réel, architecture, décisions et périmètre restant.
+
+### 4. Fichiers supprimés
+
+Aucun fichier du projet n’a été supprimé. Les fichiers temporaires générés par l’installation de Laravel Boost ont été nettoyés et la dépendance temporaire retirée; les manifestes Composer ont retrouvé leur état initial.
+
+### 5. Base de données
+
+- Sept migrations additives ont été créées; aucune migration destructive ni exécution sur une base persistante.
+- `admission_applications` : année, classe, coordonnées, statut, empreinte du code, vérification e-mail, dates et message public; unicité de l’adresse active par année.
+- `admission_application_histories` : états précédent/suivant, message, auteur et date.
+- `admission_attachments` : disque/chemin privé, nom nettoyé, type MIME, taille et indicateur de pièce demandée.
+- `students` : relation unique au compte et au dossier, matricule unique.
+- `student_enrollments` : étudiant, classe, année; unicité étudiant/année.
+- `users` : indicateur de changement obligatoire et expiration des identifiants provisoires.
+- `academic_years` : compteur séquentiel des matricules.
+
+### 6. Tests
+
+- `php artisan test --compact tests/Feature/AdmissionWorkflowTest.php` — réussi : 9 tests, 104 assertions.
+- `php artisan test --compact` — réussi : 43 tests, 217 assertions.
+- `npm run build` — réussi avec Vite 8.4.2.
+- `vendor/bin/pint --format agent ...` — réussi sur les fichiers PHP M05 concernés.
+- `composer validate --no-check-publish` — réussi.
+- `php artisan route:list --name=admissions --no-ansi` — 13 routes d’admission et de secrétariat enregistrées.
+- `git diff --check` — réussi.
+- Un lancement parallèle des deux suites a exposé une collision du répertoire de stockage factice; l’assertion globale concernée a été retirée, puis les deux suites ont passé séquentiellement.
+- Les premiers essais ont aussi révélé un environnement sans GD et un état d’authentification de test; ceux-ci ont été corrigés sans ajouter de dépendance.
+
+### 7. Sécurité
+
+- Contrôle d’accès secrétariat au niveau des routes; les tests couvrent les refus aux invités et utilisateurs sans rôle, y compris le téléchargement.
+- Réponse de dépôt générique pour limiter l’énumération des candidatures à partir d’une adresse e-mail.
+- Code de suivi non stocké en clair; vérification e-mail signée; limitations de débit pour les demandes, téléchargements de code et consultations.
+- Contrôles serveur des transitions, des formats/MIME/tailles, de l’adresse et du mot de passe; fichiers hors du disque public.
+- Conversion et attribution de matricule transactionnelles; conflit d’adresse utilisateur bloqué; mots de passe hachés et temporaires expirables.
+- Le canal de messagerie réel n’a pas été vérifié en environnement d’exploitation; les tests utilisent `Mail::fake()`.
+
+### 8. État final
+
+Fonctionnel et couvert par les tests ciblés : dépôt, confirmation e-mail, suivi par code, traitement du secrétariat, dépôt privé des pièces demandées, inscription après acceptation et première connexion étudiant.
+
+Restant : valider le parcours sans compte candidat dans le cahier; réaliser les entretiens/tests de sélection et la messagerie de dossier; valider la matrice complète rôles/permissions; vérifier la configuration e-mail de déploiement. Le commit local reste à créer; aucun tag ni push n’est effectué.
+
 ## Intervention : Stabilisation P1 des accès et des comptes de démonstration
 
 - Date : 2026-12-13

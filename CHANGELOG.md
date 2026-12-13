@@ -2,6 +2,7 @@
 
 ## Non publié
 
+- Socle M05 P1 : préinscription publique, vérification d’e-mail, suivi par code, examen secrétariat, pièces privées, conversion en étudiant et première connexion obligatoire.
 - Clarification du parcours de préinscription, suivi par code et création du compte étudiant après acceptation.
 - Redirection des utilisateurs sans rôle vers l’accueil public.
 - Protection du seeder contre la création de comptes de démonstration en production.

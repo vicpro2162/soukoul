@@ -11,6 +11,9 @@ L’application suit la structure conventionnelle Laravel :
 - `app/Support/RedirectByRole.php` choisit le tableau de bord correspondant; sans rôle, la destination est l’accueil public.
 - `app/Models/AcademicYear.php`, `Semester.php`, `Formation.php` et `SchoolClass.php` modélisent le premier catalogue pédagogique.
 - `app/Http/Controllers/Director/AcademicStructureController.php` et les routes `academic-structure.*` donnent à la direction académique les opérations de gestion du catalogue.
+- `app/Http/Controllers/Admissions` gère les préinscriptions publiques et le suivi par code; `app/Http/Controllers/Secretariat` gère l’examen et l’inscription; `app/Http/Controllers/Student` gère la première connexion.
+- `app/Services/Admissions` contient le workflow partagé, le stockage privé des pièces, la génération des codes et la conversion en compte étudiant.
+- Les pages Inertia sont regroupées par parcours dans `resources/js/Pages/Admissions`, `Secretariat/Admissions` et `Etudiant`; les vues d’e-mails sont dans `resources/views/emails`.
 - Les migrations sous `database/migrations` définissent le socle Laravel, les tables Spatie et le début du domaine pédagogique.
 - Inertia transmet les pages Laravel vers React/JSX sous `resources/js/Pages`; Vite construit les ressources frontend.
 
@@ -25,12 +28,13 @@ Le dépôt ne possède pas encore de routes API ni de politiques d’accès aux 
 - La gestion se fait dans `Dashboard/StructurePedagogique`, réservée au rôle directeur académique.
 - Les salles, UE, matières, affectations, inscriptions et données d’admission ne sont pas incluses dans cette tranche.
 
-## Parcours de préinscription retenu (non implémenté)
+## Admissions M05 — socle P1 implémenté
 
-1. Le candidat soumettra une préinscription publique sans compte préalable.
-2. Le système remettra un code alphanumérique de suivi à l’écran et par e-mail.
-3. Le candidat utilisera ce code pour consulter le statut de son dossier.
-4. Après acceptation, le système créera le compte étudiant et son matricule officiel.
-5. À la première connexion avec le matricule et un mot de passe provisoire, l’étudiant remplacera son identifiant de connexion par son adresse e-mail et changera son mot de passe.
+1. Le candidat dépose une préinscription publique sans compte préalable et confirme son adresse par un lien signé envoyé par e-mail.
+2. Après confirmation, un code de suivi de huit caractères (A–Z et 2–9) permet de consulter le statut et l’historique du dossier. Seule son empreinte HMAC est conservée.
+3. Le secrétariat traite les dossiers avec les états Soumis, À compléter, En examen, Accepté et Refusé. Les transitions et messages publics sont historisés; le candidat peut déposer les pièces demandées.
+4. Les pièces PDF/JPEG/PNG (10 Mo maximum chacune) sont conservées sur le disque privé et leur téléchargement est réservé au secrétariat.
+5. Après acceptation, la conversion crée transactionnellement le compte, le rôle étudiant, la fiche étudiant et l’inscription. Le matricule suit le format `AAAA-NNNN`.
+6. Le mot de passe provisoire est unique et expire après 24 heures. À la première connexion, l’étudiant confirme l’adresse e-mail déjà vérifiée et choisit un nouveau mot de passe; ensuite, la connexion utilise l’e-mail.
 
-Ce parcours choisi diffère du scénario M05 et de D-01 actuellement écrits dans le cahier; cette divergence est consignée dans `DECISIONS-TECHNIQUES.md`. Les contrôles de confidentialité, l’expiration/limitation du code, les transitions détaillées de statut et les modalités de remise du mot de passe restent à concevoir avant la réalisation de M05.
+Après une décision finale, le suivi reste disponible pendant 12 mois. Un dossier refusé libère l’adresse pour une nouvelle préinscription dans la même année. Les règles et la divergence avec F-M05-01/CU-15 et RG-03/D-01 du cahier sont consignées dans `DECISIONS-TECHNIQUES.md`; le cahier reste à harmoniser. Les entretiens, la messagerie de dossier et les autres éléments M05 non inclus dans ce socle demeurent à réaliser.

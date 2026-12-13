@@ -2,8 +2,9 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\Student;
+use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
@@ -12,57 +13,75 @@ use Illuminate\Validation\ValidationException;
 
 class LoginRequest extends FormRequest
 {
-    /**
-     * The resolved rate limiting throttle key.
-     */
+    /** Clé de limitation des tentatives pour l’utilisateur ou l’adresse IP. */
     protected ?string $throttleKey = null;
 
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
-     */
     public function rules(): array
     {
         return [
-            'email' => ['required', 'string', 'email'],
+            'login' => ['required', 'string', 'max:150'],
             'password' => ['required', 'string'],
         ];
     }
 
-    /**
-     * Attempt to authenticate the request's credentials.
-     *
-     * @throws ValidationException
-     */
+    protected function prepareForValidation(): void
+    {
+        if (! $this->filled('login') && is_string($this->input('email'))) {
+            $this->merge(['login' => $this->input('email')]);
+        }
+
+        if (is_string($this->input('login'))) {
+            $this->merge(['login' => trim($this->input('login'))]);
+        }
+    }
+
     public function authenticate(): void
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        $login = $this->string('login')->toString();
+        $user = null;
+        $credentials = null;
+
+        if (filter_var($login, FILTER_VALIDATE_EMAIL)) {
+            $user = User::query()->where('email', Str::lower($login))->first();
+
+            if ($user && ! $user->must_change_credentials) {
+                $credentials = ['email' => $user->email, 'password' => $this->input('password')];
+            }
+        } else {
+            // Le matricule sert uniquement à utiliser les identifiants provisoires lors de la première connexion.
+            $student = Student::query()
+                ->with('user')
+                ->where('student_number', Str::upper($login))
+                ->first();
+
+            if (
+                $student?->user
+                && $student->user->must_change_credentials
+                && ! $student->user->temporary_credentials_expires_at?->isPast()
+            ) {
+                $user = $student->user;
+                $credentials = ['email' => $user->email, 'password' => $this->input('password')];
+            }
+        }
+
+        if (! $credentials || ! Auth::attempt($credentials, $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
-                'email' => trans('auth.failed'),
+                'login' => trans('auth.failed'),
             ]);
         }
 
         RateLimiter::clear($this->throttleKey());
     }
 
-    /**
-     * Ensure the login request is not rate limited.
-     *
-     * @throws ValidationException
-     */
     public function ensureIsNotRateLimited(): void
     {
         if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
@@ -74,30 +93,33 @@ class LoginRequest extends FormRequest
         $seconds = RateLimiter::availableIn($this->throttleKey());
 
         throw ValidationException::withMessages([
-            'email' => trans('auth.throttle', [
+            'login' => trans('auth.throttle', [
                 'seconds' => $seconds,
                 'minutes' => ceil($seconds / 60),
             ]),
         ]);
     }
 
-    /**
-     * Get the rate limiting throttle key for the request.
-     */
     public function throttleKey(): string
     {
         if ($this->throttleKey !== null) {
             return $this->throttleKey;
         }
 
-        $email = $this->input('email');
+        $login = $this->input('login');
 
-        $user = is_string($email) && $email !== ''
-            ? Auth::getProvider()->retrieveByCredentials(['email' => $email])
+        $user = is_string($login) && $login !== ''
+            ? User::query()->where('email', Str::lower($login))->first()
             : null;
+
+        $student = is_string($login) && $login !== '' && ! $user
+            ? Student::query()->with('user')->where('student_number', Str::upper($login))->first()
+            : null;
+
+        $user ??= $student?->user;
 
         return $this->throttleKey = $user
             ? 'user:'.$user->getAuthIdentifier().'|'.$this->ip()
-            : Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+            : Str::transliterate(Str::lower((string) $login).'|'.$this->ip());
     }
 }

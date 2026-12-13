@@ -3,15 +3,14 @@
 ## DT-001 — Parcours de préinscription et création du compte étudiant
 
 - Date : 2026-12-13
-- Statut : parcours choisi par le demandeur; flux à implémenter dans M05
+- Statut : parcours choisi et socle P1 implémenté; cahier à harmoniser
 - Décision :
-  - Le candidat ne crée pas de compte avant l’acceptation. Il soumet une préinscription publique et suit son dossier avec un code de suivi alphanumérique (exemple fourni : `E26RP8`), affiché sur le site et envoyé par e-mail.
+  - Le candidat ne crée pas de compte avant l’acceptation. Il soumet une préinscription publique et suit son dossier avec un code de suivi alphanumérique (exemple fourni : `E26RP8`) envoyé par e-mail.
   - Un compte étudiant est créé après acceptation/validation du dossier.
   - Le numéro étudiant est la référence officielle et demeure inchangé. À la première connexion avec ce numéro et un mot de passe provisoire, l’étudiant doit remplacer son identifiant de connexion par son adresse e-mail et choisir un nouveau mot de passe.
 - Cette règle remplace, pour le parcours retenu, le scénario actuel du cahier qui demande un compte candidat (F-M05-01/CU-15) et la conversion du compte existant (RG-03/D-01). Le cahier devra être révisé/validé pour que l’équipe dispose d’une source fonctionnelle cohérente.
-- À préciser avant l’implémentation M05 : longueur et alphabet exacts du code, unicité/expiration et limitation des consultations, états et transitions détaillés du dossier, vérification de l’adresse e-mail, mode de remise du mot de passe provisoire, durée de validité de ce mot de passe et procédure de récupération.
-- Sécurité : ne pas réutiliser un mot de passe commun pour tous les étudiants. Le mot de passe provisoire doit être propre au compte, stocké haché et remplacé dès la première connexion; le canal de remise reste à confirmer.
-- Périmètre : cette décision documente le parcours; elle ne signifie pas que le formulaire, le suivi, l’envoi e-mail ou le compte étudiant sont déjà implémentés.
+- Sécurité : ne pas réutiliser un mot de passe commun pour tous les étudiants. Le mot de passe provisoire est propre au compte, stocké haché et envoyé à l’adresse vérifiée.
+- Périmètre réalisé : préinscription, vérification e-mail, suivi par code, traitement secrétariat, conversion en compte/inscription, e-mails et changement obligatoire des identifiants à la première connexion. Entretiens et messagerie de dossier restent hors de ce socle.
 
 ## DT-002 — Utilisateur sans rôle
 
@@ -37,6 +36,30 @@
   - Une formation possède un nom et un état de publication.
   - Une classe/niveau possède un libellé, appartient à une formation et possède un état de publication. Elle n’est pas liée directement à une année; l’année est sélectionnée séparément pour les candidatures/inscriptions.
 - Périmètre limité : salles, unités d’enseignement, matières, affectations et tableau de bord académique restent à réaliser.
+
+## DT-005 — Suivi et traitement des préinscriptions
+
+- Date : 2026-12-13
+- Statut : implémenté dans le socle M05 P1
+- Décision :
+  - Le code contient huit caractères tirés de `A-Z` et `2-9`; seule son empreinte HMAC-SHA-256 associée à `APP_KEY` est stockée. Une vérification d’adresse e-mail est obligatoire avant le suivi.
+  - Le lien de vérification est signé et expire après une heure. Le code est actif pendant le traitement, puis le suivi reste ouvert douze mois après une décision finale.
+  - Les états visibles sont Soumis, À compléter, En examen, Accepté et Refusé; l’état interne Inscrit est enregistré après conversion.
+  - Une seule demande active est permise par adresse vérifiée et année académique. Un refus libère cette adresse pour une nouvelle demande.
+  - Les pièces initiales sont facultatives. PDF, JPEG et PNG sont acceptés jusqu’à 10 Mo par pièce; les pièces demandées par le secrétariat sont stockées sur le disque privé.
+- Les réponses publiques de dépôt sont identiques qu’un dossier existe ou non, afin de ne pas révéler l’existence d’une candidature.
+- Les transitions et dépôts de pièces sont historisés. Le candidat ne peut pas rétablir lui-même l’état En examen après avoir fourni des documents; le secrétariat doit agir.
+
+## DT-006 — Identifiant étudiant et première connexion
+
+- Date : 2026-12-13
+- Statut : implémenté dans le socle M05 P1
+- Décision :
+  - Le matricule est généré au format `AAAA-NNNN`, avec un compteur protégé par verrouillage de l’année académique.
+  - Le mot de passe provisoire est généré pour chaque compte, transmis par e-mail et valable 24 heures. Il est haché en base et le middleware impose la page de première connexion.
+  - L’étudiant confirme l’adresse e-mail déjà vérifiée et choisit un nouveau mot de passe; après cette opération, l’authentification n’accepte que l’e-mail.
+  - Si le mot de passe provisoire expire, le lien Laravel de réinitialisation reçu à l’adresse vérifiée permet d’établir un mot de passe et termine l’état de première connexion.
+- Un conflit avec un e-mail déjà utilisé bloque la conversion; aucun compte existant n’est modifié ou rattaché automatiquement.
 
 ## Points différés
 

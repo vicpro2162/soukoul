@@ -13,10 +13,12 @@ use App\Http\Controllers\Director\SubjectController;
 use App\Http\Controllers\Director\TeachingAssignmentController;
 use App\Http\Controllers\Director\TeachingSessionController;
 use App\Http\Controllers\Director\TeachingUnitController;
+use App\Http\Controllers\Professor\TimetableController as ProfessorTimetableController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Secretariat\AdmissionApplicationController;
 use App\Http\Controllers\Student\FirstLoginController;
 use App\Http\Controllers\Student\StudentDashboardController;
+use App\Http\Controllers\Student\TimetableController as StudentTimetableController;
 use App\Support\RedirectByRole;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -169,10 +171,16 @@ Route::middleware(['auth', 'active.user', 'student.credentials.completed'])->gro
     Route::get('/professeur/dashboard', fn () => Inertia::render('Dashboard/Professeur'))
         ->middleware('role:professeur')
         ->name('professeur.dashboard');
+    Route::get('/professeur/emploi-du-temps', [ProfessorTimetableController::class, 'index'])
+        ->middleware('role:professeur')
+        ->name('professeur.timetable.index');
 
     Route::get('/etudiant/dashboard', StudentDashboardController::class)
         ->middleware('role:etudiant')
         ->name('etudiant.dashboard');
+    Route::get('/etudiant/emploi-du-temps', [StudentTimetableController::class, 'index'])
+        ->middleware('role:etudiant')
+        ->name('etudiant.timetable.index');
 
     Route::get('/candidat/dashboard', fn () => Inertia::render('Dashboard/Candidat'))
         ->middleware('role:candidat')

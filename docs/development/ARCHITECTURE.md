@@ -55,6 +55,7 @@ Les dashboards restent contrôlés par rôle. Les actions implémentées de gest
 - La gestion se fait dans `Dashboard/StructurePedagogique`, réservée au rôle directeur académique.
 - Le tableau de bord directeur (`Dashboard/Directeur`) affiche les effectifs par année sélectionnée, les classes, formations, professeurs actifs et l’état global des affectations de matières. Une année doit être choisie explicitement; les indicateurs de structure non liés à une année restent globaux.
 - Le planning directeur (`Director/Timetable/Index`) crée et liste les séances hebdomadaires du semestre sélectionné. `TeachingSessionController` vérifie la cohérence classe/matière/professeur et les conflits de classe, professeur et salle; les routes exigent le rôle directeur académique et `timetable.manage`.
+- `Student/TimetableController` et `Professor/TimetableController` exposent la consultation des séances; l’étudiant est limité à ses classes inscrites pour l’année du semestre, le professeur à ses affectations. `WeeklyTimetablePresenter` fournit la représentation partagée et `WeeklyTimetable` rend la grille commune.
 - Les opérations financières et les autres éléments M06/M08 restent à réaliser.
 
 ## Espace étudiant M09 — tableau de bord P1

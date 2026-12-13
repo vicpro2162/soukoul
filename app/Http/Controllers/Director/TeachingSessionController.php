@@ -10,6 +10,7 @@ use App\Models\Semester;
 use App\Models\TeachingAssignment;
 use App\Models\TeachingSession;
 use App\Models\User;
+use App\Support\WeeklyTimetablePresenter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,15 +21,6 @@ use Inertia\Response;
 
 class TeachingSessionController extends Controller
 {
-    private const DAY_LABELS = [
-        1 => 'Lundi',
-        2 => 'Mardi',
-        3 => 'Mercredi',
-        4 => 'Jeudi',
-        5 => 'Vendredi',
-        6 => 'Samedi',
-    ];
-
     public function index(Request $request): Response
     {
         $validated = $request->validate([
@@ -108,29 +100,11 @@ class TeachingSessionController extends Controller
 
         $sessions = $selectedSemesterId === null
             ? []
-            : TeachingSession::query()
-                ->with([
-                    'schoolClass.formation:id,name',
-                    'teachingAssignment.subject:id,name',
-                    'teachingAssignment.professor:id,name',
-                    'room:id,building,code',
-                ])
-                ->where('semester_id', $selectedSemesterId)
-                ->orderBy('day_of_week')
-                ->orderBy('start_time')
-                ->get()
-                ->map(fn (TeachingSession $session): array => [
-                    'id' => $session->id,
-                    'dayLabel' => self::DAY_LABELS[$session->day_of_week],
-                    'startTime' => substr($session->start_time, 0, 5),
-                    'endTime' => substr($session->end_time, 0, 5),
-                    'sessionType' => $session->session_type,
-                    'classLabel' => $session->schoolClass->formation->name.' — '.$session->schoolClass->level,
-                    'subjectName' => $session->teachingAssignment->subject->name,
-                    'professorName' => $session->teachingAssignment->professor->name,
-                    'roomLabel' => $session->room->building.' — '.$session->room->code,
-                ])
-                ->all();
+            : WeeklyTimetablePresenter::present(
+                WeeklyTimetablePresenter::orderedQuery()
+                    ->where('semester_id', $selectedSemesterId)
+                    ->get(),
+            );
 
         return Inertia::render('Director/Timetable/Index', [
             'semesters' => $semesters,

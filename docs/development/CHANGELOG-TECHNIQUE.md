@@ -883,3 +883,50 @@ Fonctionnel et vérifié : les effectifs sont filtrés par année sélectionnée
 ### 5. État final
 
 Le planning hebdomadaire M07 CU-28 est fonctionnel et vérifié sur SQLite. La migration a été créée mais n’a pas été exécutée sur la base MySQL locale. Le regroupement de classes et les autres fonctions du module M07 restent à réaliser. Aucun tag ni push n’a été effectué.
+
+## Intervention : Consultation des emplois du temps en grille hebdomadaire M07 CU-31
+
+- Date : 2026-12-13
+- Version : non publiée
+- Module : M07 — Emploi du temps
+- Exigence concernée : F-M07-05 / CU-31; consultation par l’étudiant, le professeur et le directeur académique.
+- Statut : implémenté et validé par la suite automatisée locale.
+- Branche Git : `develop`
+- Tag associé : aucun.
+
+### 1. Travail effectué
+
+- Ajout d’une grille hebdomadaire commune avec séances regroupées du lundi au samedi.
+- Création de parcours en lecture seule pour étudiant et professeur, avec sélection d’un semestre disponible.
+- Restriction des données : l’étudiant voit uniquement les classes de ses inscriptions pour l’année du semestre; le professeur voit uniquement ses propres affectations; le directeur voit toutes les séances.
+- Remplacement de la liste de séances du directeur par la grille partagée et ajout d’un accès depuis les dashboards étudiant et professeur.
+- Le composant de dashboard professeur manquant pour la route existante a été ajouté avec un accès au planning; les autres fonctions M08 restent à faire.
+- CU-29 (regroupement de classes) est reporté à la demande de l’utilisateur faute de critères métier dans le cahier. La détection des conflits CU-30 est déjà appliquée à la création des séances CU-28.
+
+### 2. Fichiers créés
+
+- `app/Http/Controllers/Student/TimetableController.php` et `Professor/TimetableController.php` — consultation filtrée selon le compte connecté.
+- `app/Support/WeeklyTimetablePresenter.php` — requête ordonnée et structure de données partagée.
+- `resources/js/Components/WeeklyTimetable.jsx` et `ReadOnlyWeeklyTimetable.jsx` — grille et page de consultation réutilisables.
+- `resources/js/Pages/Etudiant/Timetable/Index.jsx`, `Professeur/Timetable/Index.jsx` et `Dashboard/Professeur.jsx` — pages par acteur et accès au planning.
+- `tests/Feature/Timetable/WeeklyTimetableTest.php` — isolation étudiant/professeur, accès directeur et rôles requis.
+
+### 3. Fichiers modifiés
+
+- `app/Http/Controllers/Director/TeachingSessionController.php` — réutilisation de la représentation des séances et ajout du jour ISO pour la grille.
+- `routes/web.php` — routes de consultation protégées par rôle pour les espaces étudiant et professeur.
+- `resources/js/Pages/Director/Timetable/Index.jsx` et `Dashboard/Etudiant.jsx` — affichage de la grille et liens de navigation.
+- `docs/development/ARCHITECTURE.md`, `DECISIONS-TECHNIQUES.md` et `ROADMAP.md` — portées d’accès, report CU-29 et avancement.
+
+### 4. Tests et vérifications
+
+- `php artisan test --compact tests/Feature/Timetable/WeeklyTimetableTest.php tests/Feature/Director/TeachingSessionControllerTest.php` — réussi : 14 tests, 131 assertions.
+- `php artisan test --compact` — réussi : 102 tests, 782 assertions.
+- `npm run build` — réussi avec Vite 8.4.2.
+- `vendor/bin/pint --dirty --format agent` — réussi.
+- `php artisan route:list --name=timetable --no-ansi` — routes de consultation directeur, étudiant et professeur confirmées.
+- `git diff --check` — réussi.
+
+### 5. État final
+
+La consultation hebdomadaire est disponible dans les trois espaces et les requêtes sont filtrées par inscription ou affectation. Aucune migration n’est nécessaire. CU-29 demeure reporté; CU-32, les autres fonctions M07 et les fonctions restantes M08–M12 restent à développer. Aucun tag ni push n’a été effectué.

@@ -13,6 +13,7 @@ Cette feuille de route reflète l’état vérifié au 2026-12-13. Les modules m
 - [x] M06 P1 CU-24 / F-M06-03–04 : gérer les UE par classe et semestre, ainsi que leurs matières, crédits et coefficients.
 - [x] M06 P1 CU-25 / F-M06-05 : inscrire un étudiant dans une classe pour une année académique, sans doublon annuel.
 - [x] M06 P1 CU-26 / F-M06-06 : affecter un professeur par matière et par classe.
+- [x] M07 P1 CU-31 / F-M07-05 : consulter l’emploi du temps en grille hebdomadaire selon le rôle.
 - [x] M09 P1 F-M09-01 / CU-35 : tableau de bord étudiant avec matricule et inscriptions liées au compte connecté.
 - [x] M02 P1 CU-02 / F-M02-02–03 : administration des rôles et permissions, catalogue d’accès et protections sur les actions existantes.
 - [x] Valider la matrice rôle/permission, les rôles multiples et la correspondance éditeur/communication.
@@ -25,7 +26,10 @@ Cette feuille de route reflète l’état vérifié au 2026-12-13. Les modules m
 - [ ] M05 : messagerie du dossier, programmation des tests/entretiens d’admission et harmonisation du cahier avec le parcours sans compte candidat.
 - [ ] M06 : fonctions avancées de structure pédagogique.
 - [x] M07 CU-28 : planification hebdomadaire des séances de cours, TD et TP par semestre.
-- [ ] M07–M09 : regroupement de classes et contrôle des conflits avancé, fonctions restantes des espaces professeur et étudiant, notes et consultations.
+- [ ] M07 CU-29 / F-M07-02 : regrouper plusieurs classes dans une séance (mis en attente à la demande de l’utilisateur).
+- [x] M07 P2 CU-30 / F-M07-04 : détecter et refuser les conflits de professeur, salle et classe lors de la planification.
+- [ ] M07 CU-32 / F-M07-06 : annoncer un changement d’emploi du temps.
+- [ ] M08–M09 : fonctions restantes des espaces professeur et étudiant, notes et consultations.
 - [ ] M10–M12 : finances, vie scolaire, annonces et communication.
 - [ ] Ajouter à chaque module ses politiques d’accès aux ressources, validations, tests de parcours et journaux d’audit requis.
 

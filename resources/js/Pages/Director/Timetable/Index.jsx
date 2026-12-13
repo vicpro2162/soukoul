@@ -1,4 +1,5 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import WeeklyTimetable from '@/Components/WeeklyTimetable';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 
 const weekdays = [
@@ -326,42 +327,11 @@ export default function TimetableIndex({
                                         Aucune séance n’est planifiée pour ce semestre.
                                     </p>
                                 ) : (
-                                    <div className="overflow-x-auto">
-                                        <table className="min-w-full divide-y divide-gray-200">
-                                            <thead className="bg-gray-50">
-                                                <tr>
-                                                    {['Jour', 'Horaire', 'Classe', 'Matière / professeur', 'Type', 'Salle'].map((heading) => (
-                                                        <th
-                                                            key={heading}
-                                                            scope="col"
-                                                            className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-gray-500"
-                                                        >
-                                                            {heading}
-                                                        </th>
-                                                    ))}
-                                                </tr>
-                                            </thead>
-                                            <tbody className="divide-y divide-gray-200">
-                                                {sessions.map((session) => (
-                                                    <tr key={session.id}>
-                                                        <td className="whitespace-nowrap px-4 py-4 text-sm text-gray-900">
-                                                            {session.dayLabel}
-                                                        </td>
-                                                        <td className="whitespace-nowrap px-4 py-4 text-sm text-gray-600">
-                                                            {session.startTime}–{session.endTime}
-                                                        </td>
-                                                        <td className="px-4 py-4 text-sm text-gray-600">{session.classLabel}</td>
-                                                        <td className="px-4 py-4 text-sm text-gray-600">
-                                                            {session.subjectName} — {session.professorName}
-                                                        </td>
-                                                        <td className="px-4 py-4 text-sm uppercase text-gray-600">
-                                                            {session.sessionType}
-                                                        </td>
-                                                        <td className="px-4 py-4 text-sm text-gray-600">{session.roomLabel}</td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
+                                    <div className="p-4 sm:p-6">
+                                        <WeeklyTimetable
+                                            sessions={sessions}
+                                            emptyMessage="Aucune séance n’est planifiée pour ce semestre."
+                                        />
                                     </div>
                                 )}
                             </section>

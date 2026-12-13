@@ -154,6 +154,23 @@
   - La matière doit appartenir à la classe retenue. Aucun lien n’est déduit entre le semestre académique (1–2) et le semestre de parcours des UE (1–6), car le cahier ne définit pas cette correspondance.
   - Une matière déjà liée à une séance ne peut pas être déplacée vers une autre UE; un professeur affecté à une séance ne peut pas être modifié ou retiré. Les semestres et salles utilisés ne peuvent pas être supprimés.
 
+## DT-015 — Portée de consultation des emplois du temps M07 CU-31
+
+- Date : 2026-12-13
+- Statut : appliqué et couvert par les tests fonctionnels locaux.
+- Décision :
+  - L’étudiant ne consulte que les séances des classes auxquelles il est inscrit pour l’année académique du semestre choisi.
+  - Le professeur ne consulte que les séances de ses affectations pédagogiques.
+  - Le directeur académique consulte toutes les séances du semestre choisi.
+  - Le semestre est sélectionné explicitement; aucune période active n’est déduite.
+  - Les trois parcours utilisent la même grille hebdomadaire et la même représentation des séances.
+
+## DT-016 — Report du regroupement de classes M07 CU-29
+
+- Date : 2026-12-13
+- Statut : reporté à la demande de l’utilisateur.
+- Décision : le regroupement de plusieurs classes dans une séance n’est pas implémenté dans cette tranche. Le cahier ne définit pas les critères d’éligibilité des classes; la fonctionnalité restera en attente d’une reprise explicite.
+
 ## Points différés
 
 - Les affectations de fonctions/services administratifs ne sont pas modélisées comme des rôles. Une fois leur besoin détaillé dans le cahier, elles devront rester distinctes des rôles et permissions.

@@ -1,5 +1,5 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 
 export default function EtudiantDashboard({ student }) {
     const enrollments = student ? student.enrollments : [];
@@ -22,6 +22,14 @@ export default function EtudiantDashboard({ student }) {
                         <p className="mt-2 text-sm text-gray-600">
                             Retrouvez ici les informations de votre compte et vos inscriptions.
                         </p>
+                        {student && (
+                            <Link
+                                href={route('etudiant.timetable.index')}
+                                className="mt-4 inline-flex rounded-md bg-gray-800 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                            >
+                                Consulter mon emploi du temps
+                            </Link>
+                        )}
                     </section>
 
                     {student ? (

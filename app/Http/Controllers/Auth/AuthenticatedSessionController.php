@@ -35,7 +35,9 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerate();
 
         if ($request->user()->must_change_credentials) {
-            return to_route('student.first-login.edit');
+            return $request->user()->hasRole('etudiant')
+                ? to_route('student.first-login.edit')
+                : to_route('account.first-login.edit');
         }
 
         return redirect()->intended(RedirectByRole::routeFor($request->user()));

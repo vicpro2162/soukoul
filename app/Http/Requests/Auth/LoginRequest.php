@@ -51,8 +51,15 @@ class LoginRequest extends FormRequest
         if (filter_var($login, FILTER_VALIDATE_EMAIL)) {
             $user = User::query()->where('email', Str::lower($login))->first();
 
-            if ($user && ! $user->must_change_credentials) {
-                $credentials = ['email' => $user->email, 'password' => $this->input('password')];
+            if ($user?->is_active) {
+                if (! $user->must_change_credentials) {
+                    $credentials = ['email' => $user->email, 'password' => $this->input('password')];
+                } elseif (
+                    ! $user->hasRole('etudiant')
+                    && ! $user->temporary_credentials_expires_at?->isPast()
+                ) {
+                    $credentials = ['email' => $user->email, 'password' => $this->input('password')];
+                }
             }
         } else {
             // Le matricule sert uniquement à utiliser les identifiants provisoires lors de la première connexion.
@@ -63,6 +70,7 @@ class LoginRequest extends FormRequest
 
             if (
                 $student?->user
+                && $student->user->is_active
                 && $student->user->must_change_credentials
                 && ! $student->user->temporary_credentials_expires_at?->isPast()
             ) {

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureUserHasRole;
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RequireStudentFirstLoginCompletion;
 use Illuminate\Foundation\Application;
@@ -24,6 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'role' => EnsureUserHasRole::class,
+            'active.user' => EnsureUserIsActive::class,
             'permission' => PermissionMiddleware::class,
             'student.credentials.completed' => RequireStudentFirstLoginCompletion::class,
         ]);

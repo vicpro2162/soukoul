@@ -39,6 +39,7 @@ class NewPasswordController extends Controller
                 $user->forceFill([
                     'password' => Hash::make($request->password),
                     'remember_token' => Str::random(60),
+                    'email_verified_at' => $user->email_verified_at ?? now(),
                     'must_change_credentials' => false,
                     'temporary_credentials_expires_at' => null,
                 ])->save();

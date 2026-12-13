@@ -1,6 +1,9 @@
 <?php
 
+use App\Http\Controllers\Admin\AccessGroupController;
+use App\Http\Controllers\Admin\FirstLoginController as AdministrativeFirstLoginController;
 use App\Http\Controllers\Admin\RolePermissionController;
+use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\Admissions\AdmissionTrackingController;
 use App\Http\Controllers\Admissions\PublicAdmissionController;
 use App\Http\Controllers\Director\AcademicStructureController;
@@ -42,19 +45,23 @@ Route::post('/admissions/suivi/pieces', [AdmissionTrackingController::class, 'st
     ->middleware('throttle:admissions')
     ->name('admissions.track.attachments.store');
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'active.user'])->group(function () {
     Route::get('/etudiant/premiere-connexion', [FirstLoginController::class, 'edit'])
         ->name('student.first-login.edit');
     Route::put('/etudiant/premiere-connexion', [FirstLoginController::class, 'update'])
         ->name('student.first-login.update');
+    Route::get('/premiere-connexion', [AdministrativeFirstLoginController::class, 'edit'])
+        ->name('account.first-login.edit');
+    Route::put('/premiere-connexion', [AdministrativeFirstLoginController::class, 'update'])
+        ->name('account.first-login.update');
 });
 
 // Route /dashboard : redirige vers le bon dashboard selon le rôle.
 Route::get('/dashboard', function () {
     return redirect(RedirectByRole::routeFor(request()->user()));
-})->middleware(['auth', 'verified', 'student.credentials.completed'])->name('dashboard');
+})->middleware(['auth', 'active.user', 'verified', 'student.credentials.completed'])->name('dashboard');
 
-Route::middleware(['auth', 'student.credentials.completed'])->group(function () {
+Route::middleware(['auth', 'active.user', 'student.credentials.completed'])->group(function () {
     // Profil
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -74,6 +81,29 @@ Route::middleware(['auth', 'student.credentials.completed'])->group(function () 
             Route::post('/', 'store')->name('store');
             Route::put('/{role}', 'update')->name('update');
             Route::delete('/{role}', 'destroy')->name('destroy');
+        });
+
+    Route::middleware(['role:super-administrateur', 'permission:users.manage'])
+        ->prefix('admin/utilisateurs')
+        ->name('admin.users.')
+        ->controller(UserManagementController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::put('/{user}', 'update')->name('update');
+            Route::patch('/{user}/activation', 'updateActivation')->name('activation.update');
+            Route::post('/{user}/identifiants', 'resendCredentials')->name('credentials.resend');
+        });
+
+    Route::middleware(['role:super-administrateur', 'permission:groups.manage'])
+        ->prefix('admin/groupes')
+        ->name('admin.groups.')
+        ->controller(AccessGroupController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::put('/{accessGroup}', 'update')->name('update');
+            Route::delete('/{accessGroup}', 'destroy')->name('destroy');
         });
 
     Route::get('/directeur/dashboard', fn () => Inertia::render('Dashboard/Directeur'))

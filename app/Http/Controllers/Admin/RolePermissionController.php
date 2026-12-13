@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -17,23 +19,43 @@ class RolePermissionController extends Controller
     {
         $roleLabels = config('access_control.roles');
         $permissionCatalog = config('access_control.permissions');
+        $roles = Role::query()
+            ->where('guard_name', 'web')
+            ->with('permissions:id,name')
+            ->orderBy('name')
+            ->get();
+        $roleIds = $roles->modelKeys();
+        $directUserIds = DB::table('model_has_roles')
+            ->where('model_type', (new User)->getMorphClass())
+            ->whereIn('role_id', $roleIds)
+            ->get(['role_id', 'model_id'])
+            ->groupBy('role_id')
+            ->map(fn ($assignments) => $assignments->pluck('model_id'));
+        $groupUserIds = DB::table('access_group_role')
+            ->join(
+                'access_group_user',
+                'access_group_user.access_group_id',
+                '=',
+                'access_group_role.access_group_id',
+            )
+            ->whereIn('access_group_role.role_id', $roleIds)
+            ->get(['access_group_role.role_id', 'access_group_user.user_id'])
+            ->groupBy('role_id')
+            ->map(fn ($memberships) => $memberships->pluck('user_id'));
 
         return Inertia::render('Admin/Roles/Index', [
-            'roles' => Role::query()
-                ->where('guard_name', 'web')
-                ->withCount('users')
-                ->with('permissions:id,name')
-                ->orderBy('name')
-                ->get()
-                ->map(fn (Role $role): array => [
-                    'id' => $role->id,
-                    'name' => $role->name,
-                    'label' => $roleLabels[$role->name] ?? str($role->name)->replace('-', ' ')->title()->toString(),
-                    'userCount' => $role->users_count,
-                    'permissions' => $role->permissions->pluck('name')->values(),
-                    'isSystem' => array_key_exists($role->name, $roleLabels),
-                    'isProtected' => $role->name === 'super-administrateur',
-                ]),
+            'roles' => $roles->map(fn (Role $role): array => [
+                'id' => $role->id,
+                'name' => $role->name,
+                'label' => $roleLabels[$role->name] ?? str($role->name)->replace('-', ' ')->title()->toString(),
+                'userCount' => $directUserIds->get($role->id, collect())
+                    ->merge($groupUserIds->get($role->id, collect()))
+                    ->unique()
+                    ->count(),
+                'permissions' => $role->permissions->pluck('name')->values(),
+                'isSystem' => array_key_exists($role->name, $roleLabels),
+                'isProtected' => $role->name === 'super-administrateur',
+            ]),
             'permissionGroups' => collect($permissionCatalog)
                 ->map(fn (array $permission, string $name): array => [
                     ...$permission,
@@ -115,13 +137,22 @@ class RolePermissionController extends Controller
         abort_unless($role->guard_name === 'web', 404);
         abort_if(array_key_exists($role->name, config('access_control.roles')), 403);
 
-        if ($role->users()->exists()) {
-            throw ValidationException::withMessages([
-                'role' => 'Ce rôle est encore attribué à des utilisateurs. Retirez d’abord ces affectations.',
-            ]);
-        }
+        DB::transaction(function () use ($role): void {
+            $lockedRole = Role::query()->lockForUpdate()->findOrFail($role->getKey());
+            abort_unless($lockedRole->guard_name === 'web', 404);
+            abort_if(array_key_exists($lockedRole->name, config('access_control.roles')), 403);
 
-        $role->delete();
+            if (
+                $lockedRole->users()->exists()
+                || DB::table('access_group_role')->where('role_id', $lockedRole->id)->exists()
+            ) {
+                throw ValidationException::withMessages([
+                    'role' => 'Ce rôle est encore attribué à des utilisateurs ou à des groupes. Retirez d’abord ces affectations.',
+                ]);
+            }
+
+            $lockedRole->delete();
+        });
 
         return to_route('admin.roles.index')->with('status', 'Le rôle a été supprimé.');
     }

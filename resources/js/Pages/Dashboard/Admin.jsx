@@ -11,12 +11,26 @@ export default function AdminDashboard() {
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
                     <div className="space-y-4 rounded-lg bg-white p-6 shadow-sm">
                         <p className="text-gray-900">Bienvenue, Super Administrateur.</p>
-                        <Link
-                            href={route('admin.roles.index')}
-                            className="inline-flex rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
-                        >
-                            Gérer les rôles et les permissions
-                        </Link>
+                        <div className="flex flex-wrap gap-3">
+                            <Link
+                                href={route('admin.users.index')}
+                                className="inline-flex rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+                            >
+                                Gérer les utilisateurs
+                            </Link>
+                            <Link
+                                href={route('admin.groups.index')}
+                                className="inline-flex rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+                            >
+                                Gérer les groupes
+                            </Link>
+                            <Link
+                                href={route('admin.roles.index')}
+                                className="inline-flex rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+                            >
+                                Gérer les rôles et les permissions
+                            </Link>
+                        </div>
                     </div>
                 </div>
             </div>

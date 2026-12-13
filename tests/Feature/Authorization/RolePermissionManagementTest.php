@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Authorization;
 
+use App\Models\AccessGroup;
 use App\Models\User;
 use Database\Seeders\AccessControlSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -109,6 +110,24 @@ class RolePermissionManagementTest extends TestCase
             ->assertSessionHasErrors('role');
 
         $this->assertDatabaseHas('roles', ['id' => $director->id, 'name' => 'directeur-academique']);
+        $this->assertDatabaseHas('roles', ['id' => $customRole->id, 'name' => 'assistant']);
+    }
+
+    public function test_custom_role_assigned_to_a_group_cannot_be_deleted(): void
+    {
+        $admin = $this->superAdministrator();
+        $customRole = Role::create([
+            'name' => 'assistant',
+            'guard_name' => 'web',
+        ]);
+        $group = AccessGroup::create(['name' => 'Admissions']);
+        $group->roles()->attach($customRole);
+
+        $this->from(route('admin.roles.index'))
+            ->actingAs($admin)
+            ->delete(route('admin.roles.destroy', $customRole))
+            ->assertSessionHasErrors('role');
+
         $this->assertDatabaseHas('roles', ['id' => $customRole->id, 'name' => 'assistant']);
     }
 

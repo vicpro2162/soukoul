@@ -8,7 +8,7 @@
 - Exigences concernées : notification du candidat lors d’un changement de statut.
 - Statut : corrigé et testé.
 - Branche Git : `develop`
-- Commit associé : à associer après validation.
+- Commit associé : `aa9eae4` (`fix(admissions): render status emails safely`).
 - Tag associé : aucun.
 
 ### 1. Travail effectué

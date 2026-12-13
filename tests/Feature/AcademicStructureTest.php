@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\AcademicYear;
 use App\Models\Formation;
+use App\Models\Room;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
@@ -83,10 +84,12 @@ class AcademicStructureTest extends TestCase
         ])->assertRedirect(route('academic-structure.index'));
 
         $formation = Formation::firstOrFail();
+        $room = $this->room();
 
         $this->post(route('academic-structure.classes.store'), [
             'formation_id' => $formation->id,
             'level' => 'Licence 1',
+            'default_room_id' => $room->id,
             'is_published' => true,
         ])->assertRedirect(route('academic-structure.index'));
 
@@ -97,6 +100,7 @@ class AcademicStructureTest extends TestCase
         $this->assertDatabaseHas('classes', [
             'formation_id' => $formation->id,
             'level' => 'Licence 1',
+            'default_room_id' => $room->id,
             'is_published' => true,
         ]);
     }
@@ -144,10 +148,12 @@ class AcademicStructureTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $formation = Formation::firstOrFail();
+        $room = $this->room();
 
         $this->post(route('academic-structure.classes.store'), [
             'formation_id' => $formation->id,
             'level' => 'Licence 1',
+            'default_room_id' => $room->id,
             'is_published' => false,
         ])->assertSessionHasNoErrors();
 
@@ -158,6 +164,7 @@ class AcademicStructureTest extends TestCase
         $this->assertDatabaseHas('classes', [
             'formation_id' => $formation->id,
             'level' => 'Licence 1',
+            'default_room_id' => $room->id,
             'is_published' => false,
         ]);
     }
@@ -174,6 +181,7 @@ class AcademicStructureTest extends TestCase
             'name' => 'Informatique',
             'is_published' => false,
         ]);
+        $room = $this->room();
         $semester = $academicYear->semesters()->create([
             'number' => 1,
             'start_date' => '2026-09-01',
@@ -181,6 +189,7 @@ class AcademicStructureTest extends TestCase
         ]);
         $schoolClass = $formation->classes()->create([
             'level' => 'Licence 1',
+            'default_room_id' => $room->id,
             'is_published' => false,
         ]);
 
@@ -198,6 +207,7 @@ class AcademicStructureTest extends TestCase
         $this->put(route('academic-structure.classes.update', $schoolClass), [
             'formation_id' => $formation->id,
             'level' => 'Licence 1',
+            'default_room_id' => $room->id,
             'is_published' => true,
         ])->assertRedirect(route('academic-structure.index'));
 
@@ -221,6 +231,101 @@ class AcademicStructureTest extends TestCase
         $this->assertDatabaseCount('semesters', 0);
         $this->assertDatabaseCount('formations', 0);
         $this->assertDatabaseCount('academic_years', 0);
+    }
+
+    public function test_room_codes_are_unique_per_building_and_classes_require_a_default_room(): void
+    {
+        $this->actingAs($this->academicDirector())
+            ->post(route('academic-structure.rooms.store'), [
+                'building' => 'Bloc A',
+                'code' => '101',
+                'type' => 'salle',
+            ])
+            ->assertRedirect(route('academic-structure.index'));
+
+        $room = Room::query()->where('building', 'Bloc A')->where('code', '101')->firstOrFail();
+        $this->assertDatabaseHas('rooms', [
+            'id' => $room->id,
+            'building' => 'Bloc A',
+            'code' => '101',
+            'type' => 'salle',
+        ]);
+
+        $this->from(route('academic-structure.index'))
+            ->post(route('academic-structure.rooms.store'), [
+                'building' => 'Bloc A',
+                'code' => '101',
+                'type' => 'laboratoire',
+            ])
+            ->assertSessionHasErrors('code');
+
+        $this->put(route('academic-structure.rooms.update', $room), [
+            'building' => 'Bloc A',
+            'code' => '101',
+            'type' => 'salle',
+        ])->assertRedirect(route('academic-structure.index'))
+            ->assertSessionHasNoErrors();
+
+        $this->post(route('academic-structure.rooms.store'), [
+            'building' => 'Bloc B',
+            'code' => '101',
+            'type' => 'laboratoire',
+        ])->assertRedirect(route('academic-structure.index'))
+            ->assertSessionHasNoErrors();
+
+        $this->from(route('academic-structure.index'))
+            ->post(route('academic-structure.rooms.store'), [
+                'building' => 'Bloc C',
+                'code' => '102',
+                'type' => 'amphitheatre',
+            ])
+            ->assertSessionHasErrors('type');
+
+        $formation = Formation::create([
+            'name' => 'Gestion',
+            'is_published' => false,
+        ]);
+
+        $this->from(route('academic-structure.index'))
+            ->post(route('academic-structure.classes.store'), [
+                'formation_id' => $formation->id,
+                'level' => 'Licence 1',
+                'is_published' => false,
+            ])
+            ->assertSessionHasErrors('default_room_id');
+
+        $this->assertDatabaseMissing('classes', [
+            'formation_id' => $formation->id,
+            'level' => 'Licence 1',
+        ]);
+
+        $this->post(route('academic-structure.classes.store'), [
+            'formation_id' => $formation->id,
+            'level' => 'Licence 1',
+            'default_room_id' => $room->id,
+            'is_published' => false,
+        ])->assertRedirect(route('academic-structure.index'))
+            ->assertSessionHasNoErrors();
+
+        $this->from(route('academic-structure.index'))
+            ->delete(route('academic-structure.rooms.destroy', $room))
+            ->assertSessionHasErrors('catalog');
+
+        $this->assertModelExists($room);
+        $this->assertDatabaseHas('classes', [
+            'formation_id' => $formation->id,
+            'level' => 'Licence 1',
+            'default_room_id' => $room->id,
+        ]);
+    }
+
+    private function room(): Room
+    {
+        return Room::create([
+            'building' => 'Bloc A',
+            'code' => '101',
+            'type' => 'salle',
+        ]);
     }
 
     private function academicDirector(): User

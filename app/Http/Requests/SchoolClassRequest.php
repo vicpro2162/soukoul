@@ -18,6 +18,7 @@ class SchoolClassRequest extends FormRequest
 
         return [
             'formation_id' => ['required', 'integer', 'exists:formations,id'],
+            'default_room_id' => ['required', 'integer', 'exists:rooms,id'],
             'level' => [
                 'required',
                 'string',

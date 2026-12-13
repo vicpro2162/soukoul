@@ -9,7 +9,7 @@ L’application suit la structure conventionnelle Laravel :
 - `app/Models/User.php` représente le compte et utilise Spatie Laravel Permission pour les rôles.
 - `app/Http/Middleware/EnsureUserHasRole.php` protège les dashboards par rôle.
 - `app/Support/RedirectByRole.php` choisit le tableau de bord correspondant; sans rôle, la destination est l’accueil public.
-- `app/Models/AcademicYear.php`, `Semester.php`, `Formation.php` et `SchoolClass.php` modélisent le premier catalogue pédagogique.
+- `app/Models/AcademicYear.php`, `Semester.php`, `Formation.php`, `SchoolClass.php` et `Room.php` modélisent le catalogue pédagogique.
 - `app/Http/Controllers/Director/AcademicStructureController.php` et les routes `academic-structure.*` donnent à la direction académique les opérations de gestion du catalogue.
 - `app/Http/Controllers/Admissions` gère les préinscriptions publiques et le suivi par code; `app/Http/Controllers/Secretariat` gère l’examen et l’inscription; `app/Http/Controllers/Student` gère la première connexion et le tableau de bord étudiant.
 - `app/Http/Controllers/Admin/RolePermissionController.php` et `resources/js/Pages/Admin/Roles/Index.jsx` administrent les rôles et les permissions, sous les contrôles super-administrateur et permission `roles.manage`.
@@ -44,8 +44,10 @@ Les dashboards restent contrôlés par rôle. Les actions implémentées de gest
 - Les semestres 1 et 2 sont liés à une année et leurs dates doivent se trouver dans cette période.
 - Les formations possèdent un nom et un état publié/brouillon.
 - Les classes/niveaux sont liés à une formation, sans année portée par la classe, et possèdent un état publié/brouillon.
+- Les salles ont un bâtiment, un code et un type (`salle` ou `laboratoire`); le couple bâtiment/code est unique.
+- Chaque nouvelle classe ou classe modifiée dans l’interface doit avoir une salle par défaut. La FK demeure nullable pour les classes historiques, et une salle référencée ne peut pas être supprimée.
 - La gestion se fait dans `Dashboard/StructurePedagogique`, réservée au rôle directeur académique.
-- Les salles, UE, matières, affectations, inscriptions et données d’admission ne sont pas incluses dans cette tranche.
+- Les UE, matières, affectations, inscriptions et données d’admission ne sont pas incluses dans cette tranche.
 
 ## Espace étudiant M09 — tableau de bord P1
 

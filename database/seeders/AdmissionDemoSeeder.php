@@ -6,6 +6,7 @@ use App\Models\AcademicYear;
 use App\Models\AdmissionApplication;
 use App\Models\AdmissionApplicationHistory;
 use App\Models\Formation;
+use App\Models\Room;
 use App\Models\SchoolClass;
 use App\Services\Admissions\TrackingCodeService;
 use Illuminate\Database\Seeder;
@@ -35,13 +36,25 @@ class AdmissionDemoSeeder extends Seeder
             ['is_published' => true],
         );
 
+        $room = Room::query()->firstOrCreate(
+            ['building' => 'Bâtiment A', 'code' => '101'],
+            ['type' => 'salle'],
+        );
+
         $schoolClass = SchoolClass::query()->firstOrCreate(
             [
                 'formation_id' => $formation->id,
                 'level' => 'Niveau test',
             ],
-            ['is_published' => true],
+            [
+                'default_room_id' => $room->id,
+                'is_published' => true,
+            ],
         );
+
+        if (! $schoolClass->default_room_id) {
+            $schoolClass->update(['default_room_id' => $room->id]);
+        }
 
         $application = AdmissionApplication::query()->firstOrCreate(
             [

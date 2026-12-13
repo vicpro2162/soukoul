@@ -171,7 +171,7 @@ function CatalogSection({
     );
 }
 
-export default function StructurePedagogique({ academicYears, formations, success, errors }) {
+export default function StructurePedagogique({ academicYears, formations, rooms, success, errors }) {
     const semesters = academicYears.flatMap((year) =>
         year.semesters.map((semester) => ({
             ...semester,
@@ -182,6 +182,9 @@ export default function StructurePedagogique({ academicYears, formations, succes
         formation.classes.map((schoolClass) => ({
             ...schoolClass,
             formation_name: formation.name,
+            default_room_label: schoolClass.default_room
+                ? `${schoolClass.default_room.building} — ${schoolClass.default_room.code}`
+                : 'Non définie',
         })),
     );
 
@@ -207,6 +210,31 @@ export default function StructurePedagogique({ academicYears, formations, succes
                             {errors.catalog}
                         </p>
                     )}
+
+                    <CatalogSection
+                        title="Salles"
+                        idPrefix="room"
+                        fields={[
+                            { name: 'building', label: 'Bâtiment', maxLength: 100 },
+                            { name: 'code', label: 'Code de la salle', maxLength: 50 },
+                            {
+                                name: 'type',
+                                label: 'Type de local',
+                                type: 'select',
+                                options: [
+                                    { value: 'salle', label: 'Salle' },
+                                    { value: 'laboratoire', label: 'Laboratoire' },
+                                ],
+                            },
+                        ]}
+                        items={rooms}
+                        storeRoute="academic-structure.rooms.store"
+                        updateRoute="academic-structure.rooms.update"
+                        deleteRoute="academic-structure.rooms.destroy"
+                        describeItem={(room) =>
+                            `${room.building} — ${room.code} (${room.type === 'laboratoire' ? 'Laboratoire' : 'Salle'})`
+                        }
+                    />
 
                     <CatalogSection
                         title="Années académiques"
@@ -294,6 +322,15 @@ export default function StructurePedagogique({ academicYears, formations, succes
                             },
                             { name: 'level', label: 'Niveau / libellé', maxLength: 100 },
                             {
+                                name: 'default_room_id',
+                                label: 'Salle par défaut',
+                                type: 'select',
+                                options: rooms.map((room) => ({
+                                    value: room.id,
+                                    label: `${room.building} — ${room.code} (${room.type === 'laboratoire' ? 'Laboratoire' : 'Salle'})`,
+                                })),
+                            },
+                            {
                                 name: 'is_published',
                                 label: 'Classe publiée',
                                 type: 'checkbox',
@@ -305,7 +342,7 @@ export default function StructurePedagogique({ academicYears, formations, succes
                         updateRoute="academic-structure.classes.update"
                         deleteRoute="academic-structure.classes.destroy"
                         describeItem={(schoolClass) =>
-                            `${schoolClass.formation_name} — ${schoolClass.level} (${schoolClass.is_published ? 'Publiée' : 'Brouillon'})`
+                            `${schoolClass.formation_name} — ${schoolClass.level} — Salle par défaut : ${schoolClass.default_room_label} (${schoolClass.is_published ? 'Publiée' : 'Brouillon'})`
                         }
                     />
                 </div>

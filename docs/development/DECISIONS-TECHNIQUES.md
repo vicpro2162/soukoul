@@ -29,13 +29,13 @@
 ## DT-004 — Socle initial de structure pédagogique
 
 - Date : 2026-12-13
-- Statut : appliqué pour les années/semestres et le catalogue formations/classes
+- Statut : socle appliqué; complété par DT-009 pour les salles.
 - Décision :
   - Une année académique possède un libellé et des dates de début/fin.
   - Chaque année possède au plus deux semestres numérotés 1 et 2, chacun avec ses dates, incluses dans celles de l’année.
   - Une formation possède un nom et un état de publication.
   - Une classe/niveau possède un libellé, appartient à une formation et possède un état de publication. Elle n’est pas liée directement à une année; l’année est sélectionnée séparément pour les candidatures/inscriptions.
-- Périmètre limité : salles, unités d’enseignement, matières, affectations et tableau de bord académique restent à réaliser.
+- Périmètre initial limité aux années/semestres et au catalogue formations/classes. Les salles sont maintenant couvertes par DT-009; les unités d’enseignement, matières, affectations et le tableau de bord académique restent à réaliser.
 
 ## DT-005 — Suivi et traitement des préinscriptions
 
@@ -90,6 +90,16 @@
   - Le contrôle d’activation met fin à une session désactivée à sa prochaine requête authentifiée.
   - L’expiration des identifiants provisoires peut être résolue par un nouvel envoi administrateur ou par la réinitialisation de mot de passe.
   - L’audit des changements de comptes et de groupes demeure dans le périmètre CU-05, non implémenté.
+
+## DT-009 — Salles et salles par défaut M06 CU-23
+
+- Date : 2026-12-13
+- Statut : appliqué et couvert par les tests fonctionnels.
+- Décision :
+  - Une salle est identifiée par un bâtiment, un code et un type (`salle` ou `laboratoire`); bâtiment + code forme une clé unique.
+  - Une nouvelle classe ou une classe modifiée par la gestion pédagogique doit avoir une salle par défaut.
+  - La clé étrangère de salle reste nullable afin de conserver les classes historiques; une salle utilisée comme salle par défaut ne peut pas être supprimée.
+  - La capacité et les autres caractéristiques non définies par le cahier ne sont pas ajoutées.
 
 ## Points différés
 

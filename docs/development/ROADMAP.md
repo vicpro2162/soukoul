@@ -9,8 +9,7 @@ Cette feuille de route reflète l’état vérifié au 2026-12-13. Les modules m
 - [x] Garder les rôles disponibles en production sans créer de comptes de démonstration.
 - [x] Consigner le parcours candidat → suivi par code → acceptation → compte étudiant et première connexion.
 - [x] M05 P1 : préinscription publique avec vérification d’e-mail, code de suivi, examen par le secrétariat, dépôt privé de pièces, conversion en étudiant et première connexion obligatoire.
-- [x] Livrer le socle M06 CU-22 et CU-23 : années/semestres et catalogue formations/classes, hors salles par défaut.
-- [ ] M06 P1 CU-23 / F-M06-02 : gérer les salles et leur affectation comme salle par défaut des classes.
+- [x] M06 CU-22 et CU-23 / F-M06-01–02 : gérer les années, semestres, formations, classes et salles par défaut.
 - [ ] M06 P1 CU-24 / F-M06-03–04 : gérer les UE et matières avec crédits et coefficients.
 - [ ] M06 P1 CU-25 / F-M06-05 : affecter les étudiants aux classes.
 - [ ] M06 P1 CU-26 / F-M06-06 : affecter les matières aux professeurs par classe.
@@ -24,7 +23,7 @@ Cette feuille de route reflète l’état vérifié au 2026-12-13. Les modules m
 - [ ] M02 P2 CU-05 / F-M02-06 : consultation du journal d’audit.
 - [ ] M03–M04 : site public institutionnel et gestion de contenu.
 - [ ] M05 : messagerie du dossier, programmation des tests/entretiens d’admission et harmonisation du cahier avec le parcours sans compte candidat.
-- [ ] M06 : salles, tableau de bord académique et fonctions avancées de structure pédagogique.
+- [ ] M06 : tableau de bord académique et fonctions avancées de structure pédagogique.
 - [ ] M07–M09 : emplois du temps, fonctions restantes des espaces professeur et étudiant, notes et consultations.
 - [ ] M10–M12 : finances, vie scolaire, annonces et communication.
 - [ ] Ajouter à chaque module ses politiques d’accès aux ressources, validations, tests de parcours et journaux d’audit requis.

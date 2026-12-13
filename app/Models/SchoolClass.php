@@ -14,6 +14,7 @@ class SchoolClass extends Model
 
     protected $fillable = [
         'formation_id',
+        'default_room_id',
         'level',
         'is_published',
     ];
@@ -28,5 +29,10 @@ class SchoolClass extends Model
     public function formation(): BelongsTo
     {
         return $this->belongsTo(Formation::class);
+    }
+
+    public function defaultRoom(): BelongsTo
+    {
+        return $this->belongsTo(Room::class, 'default_room_id');
     }
 }

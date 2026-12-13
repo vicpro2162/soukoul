@@ -590,3 +590,56 @@ Aucun.
 Fonctionnel et vérifié : création, consultation, modification, publication et suppression contrôlée des années, semestres, formations et classes/niveaux par la direction académique.
 
 À faire : salles par défaut, UE, matières, affectations et tableau de bord complet M06; puis M05 avec code de suivi, examen, conversion et création du compte étudiant. Aucun tag n’a été créé et aucun push n’a été effectué.
+
+## Intervention : Salles et salles par défaut des classes
+
+- Date : 2026-12-13
+- Version : non publiée
+- Module : M06 — Structure pédagogique
+- Exigences concernées : F-M06-02 / CU-23.
+- Statut : gestion des salles et salle par défaut des classes implémentées et vérifiées; le module M06 reste en cours.
+- Branche Git : `develop`
+- Commit associé : aucun.
+- Tag associé : aucun.
+
+### 1. Travail effectué
+
+- Ajout du catalogue de salles avec bâtiment, code et type (`salle` ou `laboratoire`); le couple bâtiment/code est unique.
+- Ajout de la gestion des salles à la page de structure pédagogique et d’un sélecteur de salle par défaut lors de la création ou modification d’une classe.
+- Protection contre la suppression d’une salle encore utilisée; vérification transactionnelle avant de l’associer à une classe.
+- Mise à jour du seeder de démonstration pour fournir une salle à sa classe.
+
+### 2. Fichiers créés
+
+- `app/Models/Room.php` — modèle des salles et relation avec les classes qui l’utilisent par défaut.
+- `app/Http/Requests/RoomRequest.php` — validation des champs et de l’unicité bâtiment/code.
+- `database/migrations/2026_12_13_162643_create_rooms_table.php` — table `rooms` et contrainte unique bâtiment/code.
+- `database/migrations/2026_12_13_162648_add_default_room_id_to_classes_table.php` — FK nullable et restrictive sur les classes existantes.
+
+### 3. Fichiers modifiés
+
+- `app/Models/SchoolClass.php` et `app/Http/Requests/SchoolClassRequest.php` — relation avec la salle par défaut et validation obligatoire dans l’interface.
+- `app/Http/Controllers/Director/AcademicStructureController.php` et `routes/web.php` — partage des salles, opérations CRUD et protection des références.
+- `resources/js/Pages/Dashboard/StructurePedagogique.jsx` — formulaires et listes des salles et salles par défaut.
+- `database/seeders/AdmissionDemoSeeder.php` — création/réutilisation d’une salle de démonstration.
+- `tests/Feature/AcademicStructureTest.php` — unicité bâtiment/code, types valides, salle obligatoire, et protection contre la suppression.
+- `docs/development/ARCHITECTURE.md`, `DECISIONS-TECHNIQUES.md`, `ROADMAP.md` et `CHANGELOG.md` — état et décision M06 mis à jour.
+
+### 4. Base de données
+
+- La migration rend la FK nullable pour conserver les classes historiques; les formulaires de création et de modification exigent une salle.
+- Les tests ont utilisé la base isolée du jeu de tests. Aucune migration n’a été lancée sur la base MySQL persistante.
+
+### 5. Tests et vérifications
+
+- `php artisan test --compact` — réussi : 71 tests, 455 assertions.
+- `npm run build` — réussi avec Vite 8.4.2.
+- `vendor/bin/pint --dirty --format agent` — réussi.
+- `php artisan route:list --name=academic-structure --no-ansi` — 16 routes index/CRUD confirmées.
+- `git diff --check` — réussi.
+
+### 6. État final
+
+Fonctionnel et vérifié : CU-23 couvre les années, semestres, formations, classes et salles par défaut.
+
+À faire ensuite : M06 CU-24, gestion des unités d’enseignement et des matières. Aucun commit, tag ou push n’a été réalisé pour cette intervention.

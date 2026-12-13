@@ -131,6 +131,10 @@ Route::middleware(['auth', 'active.user', 'student.credentials.completed'])->gro
             Route::post('/classes', [AcademicStructureController::class, 'storeSchoolClass'])->name('classes.store');
             Route::put('/classes/{schoolClass}', [AcademicStructureController::class, 'updateSchoolClass'])->name('classes.update');
             Route::delete('/classes/{schoolClass}', [AcademicStructureController::class, 'destroySchoolClass'])->name('classes.destroy');
+
+            Route::post('/salles', [AcademicStructureController::class, 'storeRoom'])->name('rooms.store');
+            Route::put('/salles/{room}', [AcademicStructureController::class, 'updateRoom'])->name('rooms.update');
+            Route::delete('/salles/{room}', [AcademicStructureController::class, 'destroyRoom'])->name('rooms.destroy');
         });
 
     Route::get('/professeur/dashboard', fn () => Inertia::render('Dashboard/Professeur'))

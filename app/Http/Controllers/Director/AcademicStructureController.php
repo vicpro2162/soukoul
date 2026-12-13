@@ -5,13 +5,16 @@ namespace App\Http\Controllers\Director;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AcademicYearRequest;
 use App\Http\Requests\FormationRequest;
+use App\Http\Requests\RoomRequest;
 use App\Http\Requests\SchoolClassRequest;
 use App\Http\Requests\SemesterRequest;
 use App\Models\AcademicYear;
 use App\Models\Formation;
+use App\Models\Room;
 use App\Models\SchoolClass;
 use App\Models\Semester;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -22,7 +25,8 @@ class AcademicStructureController extends Controller
     {
         return Inertia::render('Dashboard/StructurePedagogique', [
             'academicYears' => AcademicYear::with('semesters')->orderByDesc('start_date')->get(),
-            'formations' => Formation::with('classes')->orderBy('name')->get(),
+            'formations' => Formation::with('classes.defaultRoom')->orderBy('name')->get(),
+            'rooms' => Room::query()->orderBy('building')->orderBy('code')->get(),
             'success' => session('success'),
         ]);
     }
@@ -104,14 +108,24 @@ class AcademicStructureController extends Controller
 
     public function storeSchoolClass(SchoolClassRequest $request): RedirectResponse
     {
-        SchoolClass::create($request->validated());
+        $validated = $request->validated();
+
+        DB::transaction(function () use ($validated): void {
+            $this->lockDefaultRoom($validated['default_room_id']);
+            SchoolClass::create($validated);
+        });
 
         return to_route('academic-structure.index')->with('success', 'Classe créée.');
     }
 
     public function updateSchoolClass(SchoolClassRequest $request, SchoolClass $schoolClass): RedirectResponse
     {
-        $schoolClass->update($request->validated());
+        $validated = $request->validated();
+
+        DB::transaction(function () use ($validated, $schoolClass): void {
+            $this->lockDefaultRoom($validated['default_room_id']);
+            $schoolClass->update($validated);
+        });
 
         return to_route('academic-structure.index')->with('success', 'Classe mise à jour.');
     }
@@ -121,5 +135,51 @@ class AcademicStructureController extends Controller
         $schoolClass->delete();
 
         return to_route('academic-structure.index')->with('success', 'Classe supprimée.');
+    }
+
+    public function storeRoom(RoomRequest $request): RedirectResponse
+    {
+        Room::create($request->validated());
+
+        return to_route('academic-structure.index')->with('success', 'Salle créée.');
+    }
+
+    public function updateRoom(RoomRequest $request, Room $room): RedirectResponse
+    {
+        $room->update($request->validated());
+
+        return to_route('academic-structure.index')->with('success', 'Salle mise à jour.');
+    }
+
+    public function destroyRoom(Room $room): RedirectResponse
+    {
+        DB::transaction(function () use ($room): void {
+            $lockedRoom = Room::query()->lockForUpdate()->find($room->getKey());
+
+            if (! $lockedRoom) {
+                throw ValidationException::withMessages([
+                    'catalog' => 'Cette salle n’existe plus.',
+                ]);
+            }
+
+            if ($lockedRoom->defaultClasses()->exists()) {
+                throw ValidationException::withMessages([
+                    'catalog' => 'Cette salle est définie par défaut pour une ou plusieurs classes.',
+                ]);
+            }
+
+            $lockedRoom->delete();
+        });
+
+        return to_route('academic-structure.index')->with('success', 'Salle supprimée.');
+    }
+
+    private function lockDefaultRoom(int $roomId): void
+    {
+        if (! Room::query()->lockForUpdate()->find($roomId)) {
+            throw ValidationException::withMessages([
+                'default_room_id' => 'Choisissez une salle existante.',
+            ]);
+        }
     }
 }

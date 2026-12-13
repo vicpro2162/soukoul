@@ -1,5 +1,56 @@
 # Changelog technique — ESAG-NDE
 
+## Intervention : Correction du rendu du courriel de statut d’admission
+
+- Date : 2026-12-13
+- Version : non publiée
+- Module : M05 — Admissions
+- Exigences concernées : notification du candidat lors d’un changement de statut.
+- Statut : corrigé et testé.
+- Branche Git : `develop`
+- Commit associé : à associer après validation.
+- Tag associé : aucun.
+
+### 1. Travail effectué
+
+- Le modèle du courriel exposait le message public sous le nom `$message`, déjà réservé par Laravel dans le rendu des vues e-mail. La collision provoquait une erreur `htmlspecialchars()` au moment d’enregistrer un statut.
+- Le champ a été renommé `publicMessage` dans le mailable et dans le template Blade.
+- Les tests rendent désormais les courriels avec et sans message public afin de détecter cette régression.
+
+### 2. Fichiers créés
+
+- Aucun.
+
+### 3. Fichiers modifiés
+
+- `app/Mail/AdmissionStatusUpdated.php` — expose le texte facultatif sous le nom `publicMessage`.
+- `resources/views/emails/admissions/status-updated.blade.php` — rend le nouveau nom de variable.
+- `tests/Feature/AdmissionWorkflowTest.php` — vérifie le rendu du statut et du message public.
+- `docs/development/CHANGELOG-TECHNIQUE.md` — consigne le correctif et sa validation.
+
+### 4. Fichiers supprimés
+
+- Aucun.
+
+### 5. Base de données
+
+- Aucune migration ni modification du schéma.
+- Lors de l’erreur signalée, le changement de statut vers « En examen » et son historique avaient déjà été enregistrés; le rendu du courriel avait échoué ensuite.
+
+### 6. Tests
+
+- `php artisan test --compact tests/Feature/AdmissionWorkflowTest.php` — réussi, 9 tests et 105 assertions.
+- Pint et `git diff --check` — réussis.
+
+### 7. Sécurité
+
+- Les permissions et validations existantes ne changent pas. Le message public continue d’être échappé par Blade.
+
+### 8. État final
+
+- Les courriels de changement de statut se rendent correctement, avec ou sans message public.
+- La notification de la transition qui avait échoué avant ce correctif n’a pas été envoyée; le dossier concerné est déjà à l’état « En examen ».
+
 ## Intervention : Données de démonstration locales pour les admissions
 
 - Date : 2026-12-13

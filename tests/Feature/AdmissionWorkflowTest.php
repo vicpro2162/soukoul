@@ -112,7 +112,10 @@ class AdmissionWorkflowTest extends TestCase
             AdmissionApplication::STATUS_UNDER_REVIEW,
             $application->fresh()->status,
         );
-        Mail::assertSent(AdmissionStatusUpdated::class);
+        Mail::assertSent(
+            AdmissionStatusUpdated::class,
+            fn (AdmissionStatusUpdated $mail): bool => str_contains($mail->render(), 'En examen'),
+        );
     }
 
     public function test_missing_documents_require_a_candidate_upload_and_secretariat_action(): void
@@ -132,6 +135,13 @@ class AdmissionWorkflowTest extends TestCase
             'status' => AdmissionApplication::STATUS_NEEDS_INFORMATION,
             'public_message' => 'Merci de joindre votre pièce d’identité.',
         ])->assertRedirect(route('secretariat.admissions.show', $application));
+        Mail::assertSent(
+            AdmissionStatusUpdated::class,
+            fn (AdmissionStatusUpdated $mail): bool => str_contains(
+                $mail->render(),
+                'Merci de joindre votre pièce',
+            ),
+        );
 
         $this->actingAsGuest();
         $this->post(route('admissions.track.check'), ['code' => 'ABCD2345'])

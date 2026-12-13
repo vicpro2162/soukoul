@@ -15,7 +15,7 @@ class AdmissionStatusUpdated extends Mailable
     public function __construct(
         public readonly string $firstName,
         public readonly string $statusLabel,
-        public readonly ?string $message,
+        public readonly ?string $publicMessage,
     ) {}
 
     public function envelope(): Envelope

@@ -1,5 +1,80 @@
 # Changelog technique — ESAG-NDE
 
+## Intervention : Administration des utilisateurs et groupes d’accès M02 P1
+
+- Date : 2026-12-13
+- Version : non publiée
+- Module : M02 — Accès et sécurité
+- Exigences concernées : F-M02-04; CU-03; règle de gestion : rôles de groupe cumulés avec les rôles directs, comptes désactivés sans suppression.
+- Statut : implémenté et validé par la suite automatisée locale.
+- Branche Git : `develop`
+- Commit associé : `d172acd` (`feat(admin): manage users and access groups`).
+- Tag associé : aucun.
+
+### 1. Travail effectué
+
+- Création de comptes par le super-administrateur, affectation de rôles directs et de groupes, modification des comptes, réémission des identifiants provisoires et activation/désactivation réversible.
+- Création, modification et suppression des groupes vides. Les rôles de groupe s’ajoutent dynamiquement aux rôles directs pour les contrôles de rôles et permissions; une synchronisation de groupe n’écrase jamais les affectations directes.
+- Ajout de la première connexion administrative par e-mail et mot de passe provisoire expirant après 24 heures; le changement de mot de passe est obligatoire. Le parcours étudiant reste distinct.
+- Protection du dernier super-administrateur actif, interdiction d’auto-désactivation, interdiction d’attribuer le super-administrateur à un groupe et conservation des groupes/roles utilisés.
+
+### 2. Fichiers créés
+
+- `app/Models/AccessGroup.php` — modèle du groupe d’accès et relations vers les utilisateurs et rôles.
+- `app/Http/Controllers/Admin/UserManagementController.php` — liste paginée, création/modification, activation et renvoi d’identifiants.
+- `app/Http/Controllers/Admin/AccessGroupController.php` — gestion des groupes et de leurs rôles hérités.
+- `app/Http/Controllers/Admin/FirstLoginController.php` — première connexion et changement du mot de passe provisoire des comptes non étudiants.
+- `app/Http/Requests/SaveManagedUserRequest.php` et `SaveAccessGroupRequest.php` — autorisation et validation des comptes, groupes et rôles sélectionnés.
+- `app/Http/Middleware/EnsureUserIsActive.php` — fermeture des sessions de comptes désactivés à leur prochaine requête.
+- `app/Mail/TemporaryAccountCredentials.php` et `resources/views/emails/accounts/temporary-credentials.blade.php` — envoi échappé des identifiants provisoires.
+- `database/migrations/2026_12_13_155712_create_access_groups_tables_and_add_user_activation.php` — schéma des groupes, pivots et état actif des comptes.
+- `resources/js/Pages/Admin/Users/Index.jsx`, `Admin/Groups/Index.jsx` et `Admin/FirstLogin.jsx` — interfaces Inertia des comptes, groupes et première connexion administrative.
+- `tests/Feature/Admin/UserManagementTest.php`, `AccessGroupManagementTest.php`, `tests/Feature/Authorization/GroupRoleInheritanceTest.php` et `tests/Feature/Auth/AdministrativeFirstLoginTest.php` — tests des parcours et règles de CU-03.
+
+### 3. Fichiers modifiés
+
+- `app/Models/User.php` — rôle effectif, permissions héritées des groupes et attribut d’activation.
+- `app/Http/Requests/Auth/LoginRequest.php` et `app/Http/Controllers/Auth/AuthenticatedSessionController.php` — authentification provisoire des comptes administratifs sans altérer la connexion initiale étudiante.
+- `app/Http/Middleware/RequireStudentFirstLoginCompletion.php` — aiguillage vers le bon parcours de première connexion.
+- `app/Http/Controllers/Auth/NewPasswordController.php` — confirmation de l’e-mail lors d’une réinitialisation réussie.
+- `app/Http/Controllers/Admin/RolePermissionController.php` — protection des rôles utilisés par les groupes et compte des utilisateurs héritant d’un rôle.
+- `bootstrap/app.php` et `routes/web.php` — alias activation, routes et protections d’accès par rôle et permission.
+- `resources/js/Pages/Dashboard/Admin.jsx` — liens d’accès aux interfaces de gestion.
+- `tests/Feature/Authorization/RolePermissionManagementTest.php` — non-suppression d’un rôle encore affecté à un groupe.
+- `docs/development/ARCHITECTURE.md`, `ROADMAP.md`, `DECISIONS-TECHNIQUES.md`, `CHANGELOG.md` — état M02 CU-03 et décisions documentés.
+
+### 4. Fichiers supprimés
+
+- Aucun.
+
+### 5. Base de données
+
+- Migration ajoutée : `access_groups` (nom unique, description), `access_group_user` (utilisateurs-groupes), `access_group_role` (groupes-rôles), `users.is_active` (actif par défaut).
+- Les tables d’accès de groupe possèdent des clés étrangères avec suppression en cascade et des clés/index de pivot.
+- Aucune suppression définitive de compte ni modification de données historiques n’est effectuée.
+
+### 6. Tests
+
+- `php artisan test --compact` — réussi : 70 tests, 432 assertions.
+- `npm run build` — réussi.
+- `vendor/bin/pint --dirty --format agent` — réussi.
+- `git diff --check` — réussi; routes d’administration vérifiées avec `php artisan route:list --path=admin --except-vendor`.
+
+### 7. Sécurité
+
+- Les opérations de gestion exigent la combinaison du rôle super-administrateur et de la permission dédiée.
+- Les requêtes valident les rôles du garde `web`; les groupes ne peuvent hériter du rôle super-administrateur.
+- Les comptes désactivés ne peuvent pas ouvrir une session et les sessions existantes sont interrompues à la prochaine requête protégée.
+- Les mots de passe temporaires ne sont jamais renvoyés dans l’interface; seul le courriel les contient. Les contenus du courriel sont échappés par Blade.
+- L’audit des opérations sensibles et la MFA restent hors périmètre.
+
+### 8. État final
+
+- Le CU-03 permet la gestion des comptes et groupes d’accès avec héritage cumulatif des rôles, désactivation réversible et changement obligatoire des identifiants temporaires.
+- Aucune suppression de compte n’est proposée; la suppression d’un groupe est bloquée tant qu’il a des membres.
+- Validation effectuée dans l’environnement de tests SQLite; la migration reste à exécuter dans la base locale MySQL après vérification/sauvegarde habituelle.
+- Aucun tag n’est applicable à cette tranche. Le commit local sera indiqué après sa création; aucun push n’est effectué.
+
 ## Intervention : Administration des rôles et permissions M02 P1
 
 - Date : 2026-12-14

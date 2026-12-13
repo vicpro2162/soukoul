@@ -63,7 +63,7 @@
 
 ## DT-007 — Matrice d’accès M02 P1
 
-- Date : 2026-12-14
+- Date : 2026-12-13
 - Statut : appliqué pour CU-02 et les actions métier déjà disponibles
 - Décision :
   - Les permissions sont enregistrées par action et module dans `config/access_control.php`; les cumuls de rôles accordent l’union des droits.
@@ -74,7 +74,24 @@
 - Les routes de traitement des admissions distinguent consultation, examen et inscription; la gestion du catalogue pédagogique contrôle la permission dédiée.
 - Périmètre restant : gestion des utilisateurs/groupes (CU-03), MFA (CU-04), journal d’audit (CU-05) et sécurisation par ressource des prochains modules.
 
+## DT-008 — Comptes administratifs et groupes d’accès CU-03
+
+- Date : 2026-12-13
+- Statut : appliqué et couvert par les tests fonctionnels M02 P1.
+- Décision :
+  - Les groupes d’accès sont stockés dans `access_groups` et ses pivots dédiés. Ils ne réutilisent pas les tables pédagogiques `teams` ni les classes.
+  - Les rôles directs restent dans Spatie `model_has_roles`; les rôles des groupes s’ajoutent dynamiquement aux rôles directs et participent aux contrôles de rôles et permissions.
+  - Les groupes ne peuvent pas porter le rôle `super-administrateur`; celui-ci reste une affectation directe.
+  - L’administration crée des comptes avec l’adresse e-mail comme identifiant et un mot de passe provisoire aléatoire, haché et valable 24 heures. Le premier accès exige un nouveau mot de passe; le parcours étudiant par matricule ne change pas.
+  - Les comptes sont désactivés/réactivés plutôt que supprimés afin de préserver les références historiques. Un compte ne peut pas se désactiver lui-même; le dernier super-administrateur actif doit être conservé.
+  - Un groupe ne peut être supprimé que s’il ne contient aucun membre. Les rôles utilisés directement ou par un groupe ne peuvent pas être supprimés.
+- Conséquences :
+  - Les routes de gestion exigent le rôle super-administrateur et leur permission dédiée (`users.manage` ou `groups.manage`).
+  - Le contrôle d’activation met fin à une session désactivée à sa prochaine requête authentifiée.
+  - L’expiration des identifiants provisoires peut être résolue par un nouvel envoi administrateur ou par la réinitialisation de mot de passe.
+  - L’audit des changements de comptes et de groupes demeure dans le périmètre CU-05, non implémenté.
+
 ## Points différés
 
-- Les affectations de rôles héritées des groupes s’ajouteront aux rôles directs, sans les remplacer; la gestion des groupes est la prochaine tranche M02 P1.
+- Les affectations de fonctions/services administratifs ne sont pas modélisées comme des rôles. Une fois leur besoin détaillé dans le cahier, elles devront rester distinctes des rôles et permissions.
 - Les permissions attachées à des fonctions/services administratifs ne doivent pas être confondues avec les rôles; leur modélisation sera traitée dans la gestion des utilisateurs/groupes.

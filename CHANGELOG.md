@@ -2,6 +2,7 @@
 
 ## Non publié
 
+- M02 P1 CU-03 (F-M02-04) : administration des comptes et groupes d’accès, héritage cumulatif des rôles, désactivation réversible et première connexion par mot de passe provisoire.
 - M02 P1 CU-02 : interface super-administrateur de gestion des rôles et permissions, droits par module pour les actions existantes et migration du rôle `editeur` vers `communication`.
 - Socle M05 P1 : préinscription publique, vérification d’e-mail, suivi par code, examen secrétariat, pièces privées, conversion en étudiant et première connexion obligatoire.
 - Clarification du parcours de préinscription, suivi par code et création du compte étudiant après acceptation.

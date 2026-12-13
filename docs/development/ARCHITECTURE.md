@@ -13,6 +13,11 @@ L’application suit la structure conventionnelle Laravel :
 - `app/Http/Controllers/Director/AcademicStructureController.php` et les routes `academic-structure.*` donnent à la direction académique les opérations de gestion du catalogue.
 - `app/Http/Controllers/Admissions` gère les préinscriptions publiques et le suivi par code; `app/Http/Controllers/Secretariat` gère l’examen et l’inscription; `app/Http/Controllers/Student` gère la première connexion et le tableau de bord étudiant.
 - `app/Http/Controllers/Admin/RolePermissionController.php` et `resources/js/Pages/Admin/Roles/Index.jsx` administrent les rôles et les permissions, sous les contrôles super-administrateur et permission `roles.manage`.
+- `app/Http/Controllers/Admin/UserManagementController.php` et `AccessGroupController.php` administrent les comptes et les groupes d’accès; les routes exigent le rôle super-administrateur ainsi que `users.manage` ou `groups.manage`.
+- `app/Models/AccessGroup.php` représente les groupes d’accès, distincts des groupes/classes pédagogiques; `User::effectiveRoles()` cumule les rôles directs et ceux hérités des groupes sans réécrire les affectations directes.
+- `resources/js/Pages/Admin/Users/Index.jsx` et `Admin/Groups/Index.jsx` fournissent les interfaces de gestion; le compte administrateur créé reçoit un identifiant e-mail et un mot de passe provisoire transmis par courriel.
+- `app/Http/Controllers/Admin/FirstLoginController.php` et `RequireStudentFirstLoginCompletion` imposent aux comptes administratifs de changer leur mot de passe provisoire; le parcours étudiant conserve sa page et sa confirmation d’adresse distinctes.
+- `EnsureUserIsActive` vérifie l’activation à chaque requête authentifiée protégée et ferme la session d’un compte désactivé.
 - `config/access_control.php` est le catalogue central des rôles, permissions, libellés et attributions initiales; `AccessControlSeeder` l’installe sans supprimer les permissions ajoutées manuellement aux rôles.
 - `app/Services/Admissions` contient le workflow partagé, le stockage privé des pièces, la génération des codes et la conversion en compte étudiant.
 - Les pages Inertia sont regroupées par parcours dans `resources/js/Pages/Admissions`, `Secretariat/Admissions` et `Etudiant`; les vues d’e-mails sont dans `resources/views/emails`.
@@ -21,13 +26,17 @@ L’application suit la structure conventionnelle Laravel :
 
 Les dashboards restent contrôlés par rôle. Les actions implémentées de gestion des admissions et de la structure pédagogique vérifient également leurs permissions dédiées; les futurs modules devront ajouter leurs propres permissions et politiques d’accès aux ressources scolaires. Les contrôles de rôle ne remplacent pas les autorisations par ressource qui doivent protéger les dossiers personnels.
 
-## Accès et sécurité M02 — rôles et permissions P1
+## Accès et sécurité M02 — P1
 
 - Spatie Laravel Permission gère les rôles, permissions et affectations cumulatives; un utilisateur peut conserver plusieurs rôles directs.
 - Le catalogue de permissions s’appuie sur CU-02/CU-03 et prévoit aussi les actions attendues des modules futurs. Les droits initiaux sont limités aux cas d’usage de chaque acteur; le super-administrateur reçoit l’ensemble des permissions du catalogue.
 - Les routes de traitement des admissions distinguent consultation, examen et inscription. La gestion de la structure pédagogique requiert `academic_structure.manage`.
 - Le rôle système `editeur` est migré vers `communication`; les affectations et permissions existantes sont conservées.
-- La gestion des utilisateurs/groupes, l’héritage des rôles de groupe, la MFA et le journal d’audit restent à implémenter.
+- CU-03 permet au super-administrateur de créer et modifier les comptes, de leur attribuer des rôles directs et des groupes, de créer/modifier des groupes et d’activer ou désactiver les comptes.
+- Les rôles attribués à un groupe s’ajoutent aux rôles directs pour les contrôles d’accès; un rôle super-administrateur ne peut pas être hérité d’un groupe.
+- La désactivation est réversible; la suppression de compte n’est pas proposée. Un groupe ne peut être supprimé que lorsqu’il n’a plus de membres.
+- Un compte créé par l’administration utilise son adresse e-mail et reçoit un mot de passe provisoire de 24 heures à remplacer à la première connexion. Le parcours des étudiants reste distinct.
+- La MFA (CU-04) et le journal d’audit (CU-05) restent à implémenter.
 
 ## Catalogue pédagogique implémenté
 

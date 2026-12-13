@@ -643,3 +643,59 @@ Fonctionnel et vérifié : création, consultation, modification, publication et
 Fonctionnel et vérifié : CU-23 couvre les années, semestres, formations, classes et salles par défaut.
 
 À faire ensuite : M06 CU-24, gestion des unités d’enseignement et des matières. Aucun commit, tag ou push n’a été réalisé pour cette intervention.
+
+## Intervention : Unités d’enseignement et matières
+
+- Date : 2026-12-13
+- Version : non publiée
+- Module : M06 — Structure pédagogique
+- Exigences concernées : F-M06-03–04 / CU-24.
+- Statut : gestion des UE et matières implémentée et vérifiée; le module M06 reste en cours.
+- Décision métier : UE rattachées à une classe/niveau et à un semestre de parcours, confirmée par l’utilisateur (DT-010).
+- Branche Git : `develop`
+- Tag associé : aucun.
+
+### 1. Travail effectué
+
+- Ajout du CRUD des unités d’enseignement et des matières dans la page de structure pédagogique.
+- Rattachement de chaque UE à une classe/niveau; semestre de parcours borné de 1 à 6.
+- Validation des crédits comme entiers strictement positifs et des coefficients de matière comme décimaux (4,2) strictement positifs.
+- Préservation de l’intégrité lors des suppressions : une classe avec UE et une UE avec matières ne peuvent pas être supprimées.
+- Ajout d’UE et matière de démonstration au seeder local existant, sans exécution en production.
+
+### 2. Fichiers créés
+
+- `app/Models/TeachingUnit.php` et `app/Models/Subject.php` — modèles et relations des UE et matières.
+- `app/Http/Requests/TeachingUnitRequest.php` et `SubjectRequest.php` — validation des champs et règles de CU-24.
+- `app/Http/Controllers/Director/TeachingUnitController.php` et `SubjectController.php` — opérations CRUD.
+- `database/migrations/2026_12_13_163948_create_teaching_units_table.php` et `2026_12_13_163953_create_subjects_table.php` — tables et clés étrangères restrictives.
+- `tests/Feature/Director/TeachingUnitControllerTest.php` et `SubjectControllerTest.php` — règles, CRUD et suppression protégée.
+
+### 3. Fichiers modifiés
+
+- `app/Models/SchoolClass.php` — relation avec les UE.
+- `app/Http/Controllers/Director/AcademicStructureController.php` — chargement groupé des UE/matières et protection de la suppression d’une classe.
+- `routes/web.php` — routes protégées par `academic_structure.manage`.
+- `resources/js/Pages/Dashboard/StructurePedagogique.jsx` — formulaires/listes UE et matières.
+- `database/seeders/AdmissionDemoSeeder.php` et `tests/Feature/AdmissionDemoSeederTest.php` — données de démonstration et vérification de leur isolation en production.
+- `tests/Feature/AcademicStructureTest.php` — affichage des données liées et protection des classes avec UE.
+- Documentation d’architecture, décisions, feuille de route et changelogs.
+
+### 4. Base de données
+
+- Les migrations ajoutent `teaching_units` et `subjects`, avec des clés étrangères restrictives.
+- Les tests ont utilisé la base isolée du jeu de tests. Aucune migration n’a été exécutée sur la base MySQL persistante.
+
+### 5. Tests et vérifications
+
+- `php artisan test --compact` — réussi : 78 tests, 515 assertions.
+- `npm run build` — réussi avec Vite 8.4.2.
+- `vendor/bin/pint --dirty --format agent` — réussi.
+- `php artisan route:list --name=academic-structure --no-ansi` — 22 routes de structure confirmées.
+- `git diff --check` — réussi.
+
+### 6. État final
+
+Fonctionnel et vérifié : CU-24 permet de créer, modifier et supprimer les UE et matières, avec les règles de crédits, semestre et coefficient du cahier.
+
+À faire ensuite : M06 CU-25, affectation des étudiants aux classes. Aucun tag ni push n’a été effectué pour cette intervention.

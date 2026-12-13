@@ -121,6 +121,9 @@ function CatalogSection({
                                     onChange={(event) => setData(field.name, event.target.value)}
                                     required
                                     maxLength={field.maxLength}
+                                    min={field.min}
+                                    max={field.max}
+                                    step={field.step}
                                     className="mt-1 block w-full"
                                 />
                             )}
@@ -171,7 +174,14 @@ function CatalogSection({
     );
 }
 
-export default function StructurePedagogique({ academicYears, formations, rooms, success, errors }) {
+export default function StructurePedagogique({
+    academicYears,
+    formations,
+    rooms,
+    teachingUnits: rawTeachingUnits,
+    success,
+    errors,
+}) {
     const semesters = academicYears.flatMap((year) =>
         year.semesters.map((semester) => ({
             ...semester,
@@ -185,6 +195,21 @@ export default function StructurePedagogique({ academicYears, formations, rooms,
             default_room_label: schoolClass.default_room
                 ? `${schoolClass.default_room.building} — ${schoolClass.default_room.code}`
                 : 'Non définie',
+        })),
+    );
+    const teachingUnits = rawTeachingUnits.map((teachingUnit) => {
+        const classLabel = `${teachingUnit.school_class.formation.name} — ${teachingUnit.school_class.level}`;
+
+        return {
+            ...teachingUnit,
+            class_label: classLabel,
+            display_label: `${teachingUnit.name} — ${classLabel} — Semestre ${teachingUnit.semester_number}`,
+        };
+    });
+    const subjects = teachingUnits.flatMap((teachingUnit) =>
+        teachingUnit.subjects.map((subject) => ({
+            ...subject,
+            teaching_unit_label: teachingUnit.display_label,
         })),
     );
 
@@ -343,6 +368,71 @@ export default function StructurePedagogique({ academicYears, formations, rooms,
                         deleteRoute="academic-structure.classes.destroy"
                         describeItem={(schoolClass) =>
                             `${schoolClass.formation_name} — ${schoolClass.level} — Salle par défaut : ${schoolClass.default_room_label} (${schoolClass.is_published ? 'Publiée' : 'Brouillon'})`
+                        }
+                    />
+
+                    <CatalogSection
+                        title="Unités d’enseignement"
+                        idPrefix="teaching-unit"
+                        fields={[
+                            {
+                                name: 'school_class_id',
+                                label: 'Classe / niveau',
+                                type: 'select',
+                                options: classes.map((schoolClass) => ({
+                                    value: schoolClass.id,
+                                    label: `${schoolClass.formation_name} — ${schoolClass.level}`,
+                                })),
+                            },
+                            { name: 'name', label: 'Nom de l’UE', maxLength: 255 },
+                            { name: 'credits', label: 'Crédits', type: 'number', min: 1, step: 1 },
+                            {
+                                name: 'semester_number',
+                                label: 'Semestre du parcours',
+                                type: 'number',
+                                min: 1,
+                                max: 6,
+                                step: 1,
+                            },
+                        ]}
+                        items={teachingUnits}
+                        storeRoute="academic-structure.teaching-units.store"
+                        updateRoute="academic-structure.teaching-units.update"
+                        deleteRoute="academic-structure.teaching-units.destroy"
+                        describeItem={(teachingUnit) =>
+                            `${teachingUnit.name} — ${teachingUnit.class_label} — Semestre ${teachingUnit.semester_number} — ${teachingUnit.credits} crédit(s)`
+                        }
+                    />
+
+                    <CatalogSection
+                        title="Matières"
+                        idPrefix="subject"
+                        fields={[
+                            {
+                                name: 'teaching_unit_id',
+                                label: 'Unité d’enseignement',
+                                type: 'select',
+                                options: teachingUnits.map((teachingUnit) => ({
+                                    value: teachingUnit.id,
+                                    label: teachingUnit.display_label,
+                                })),
+                            },
+                            { name: 'name', label: 'Nom de la matière', maxLength: 255 },
+                            {
+                                name: 'coefficient',
+                                label: 'Coefficient (maximum 2 décimales)',
+                                type: 'number',
+                                min: 0.01,
+                                max: 99.99,
+                                step: 0.01,
+                            },
+                        ]}
+                        items={subjects}
+                        storeRoute="academic-structure.subjects.store"
+                        updateRoute="academic-structure.subjects.update"
+                        deleteRoute="academic-structure.subjects.destroy"
+                        describeItem={(subject) =>
+                            `${subject.name} — ${subject.teaching_unit_label} — Coefficient ${subject.coefficient}`
                         }
                     />
                 </div>

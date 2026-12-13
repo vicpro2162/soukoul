@@ -8,6 +8,8 @@ use App\Models\AdmissionApplicationHistory;
 use App\Models\Formation;
 use App\Models\Room;
 use App\Models\SchoolClass;
+use App\Models\Subject;
+use App\Models\TeachingUnit;
 use App\Services\Admissions\TrackingCodeService;
 use Illuminate\Database\Seeder;
 
@@ -55,6 +57,25 @@ class AdmissionDemoSeeder extends Seeder
         if (! $schoolClass->default_room_id) {
             $schoolClass->update(['default_room_id' => $room->id]);
         }
+
+        $teachingUnit = TeachingUnit::query()->firstOrCreate(
+            [
+                'school_class_id' => $schoolClass->id,
+                'name' => 'UE de démonstration (test)',
+            ],
+            [
+                'credits' => 6,
+                'semester_number' => 1,
+            ],
+        );
+
+        Subject::query()->firstOrCreate(
+            [
+                'teaching_unit_id' => $teachingUnit->id,
+                'name' => 'Matière de démonstration (test)',
+            ],
+            ['coefficient' => 1.00],
+        );
 
         $application = AdmissionApplication::query()->firstOrCreate(
             [

@@ -13,6 +13,7 @@ use App\Models\Formation;
 use App\Models\Room;
 use App\Models\SchoolClass;
 use App\Models\Semester;
+use App\Models\TeachingUnit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -27,6 +28,9 @@ class AcademicStructureController extends Controller
             'academicYears' => AcademicYear::with('semesters')->orderByDesc('start_date')->get(),
             'formations' => Formation::with('classes.defaultRoom')->orderBy('name')->get(),
             'rooms' => Room::query()->orderBy('building')->orderBy('code')->get(),
+            'teachingUnits' => TeachingUnit::with(['schoolClass.formation', 'subjects'])
+                ->orderBy('name')
+                ->get(),
             'success' => session('success'),
         ]);
     }
@@ -132,6 +136,12 @@ class AcademicStructureController extends Controller
 
     public function destroySchoolClass(SchoolClass $schoolClass): RedirectResponse
     {
+        if ($schoolClass->teachingUnits()->exists()) {
+            throw ValidationException::withMessages([
+                'catalog' => 'Supprimez d’abord les unités d’enseignement de cette classe.',
+            ]);
+        }
+
         $schoolClass->delete();
 
         return to_route('academic-structure.index')->with('success', 'Classe supprimée.');

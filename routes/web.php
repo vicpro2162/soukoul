@@ -7,6 +7,8 @@ use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\Admissions\AdmissionTrackingController;
 use App\Http\Controllers\Admissions\PublicAdmissionController;
 use App\Http\Controllers\Director\AcademicStructureController;
+use App\Http\Controllers\Director\SubjectController;
+use App\Http\Controllers\Director\TeachingUnitController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Secretariat\AdmissionApplicationController;
 use App\Http\Controllers\Student\FirstLoginController;
@@ -135,6 +137,14 @@ Route::middleware(['auth', 'active.user', 'student.credentials.completed'])->gro
             Route::post('/salles', [AcademicStructureController::class, 'storeRoom'])->name('rooms.store');
             Route::put('/salles/{room}', [AcademicStructureController::class, 'updateRoom'])->name('rooms.update');
             Route::delete('/salles/{room}', [AcademicStructureController::class, 'destroyRoom'])->name('rooms.destroy');
+
+            Route::post('/unites-enseignement', [TeachingUnitController::class, 'store'])->name('teaching-units.store');
+            Route::put('/unites-enseignement/{teachingUnit}', [TeachingUnitController::class, 'update'])->name('teaching-units.update');
+            Route::delete('/unites-enseignement/{teachingUnit}', [TeachingUnitController::class, 'destroy'])->name('teaching-units.destroy');
+
+            Route::post('/matieres', [SubjectController::class, 'store'])->name('subjects.store');
+            Route::put('/matieres/{subject}', [SubjectController::class, 'update'])->name('subjects.update');
+            Route::delete('/matieres/{subject}', [SubjectController::class, 'destroy'])->name('subjects.destroy');
         });
 
     Route::get('/professeur/dashboard', fn () => Inertia::render('Dashboard/Professeur'))

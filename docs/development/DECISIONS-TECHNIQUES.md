@@ -101,6 +101,17 @@
   - La clé étrangère de salle reste nullable afin de conserver les classes historiques; une salle utilisée comme salle par défaut ne peut pas être supprimée.
   - La capacité et les autres caractéristiques non définies par le cahier ne sont pas ajoutées.
 
+## DT-010 — Portée des unités d’enseignement M06 CU-24
+
+- Date : 2026-12-13
+- Statut : appliqué après confirmation de l’utilisateur.
+- Décision :
+  - Une UE est liée à une classe/niveau et à un semestre du parcours numéroté de 1 à 6.
+  - Une matière appartient à une UE.
+  - Les crédits sont des entiers strictement positifs; le coefficient d’une matière est un décimal (4,2) strictement positif, conformément au dictionnaire de données.
+  - Aucune unicité de nom ou de code n’est ajoutée, car le cahier ne fixe pas cette règle.
+  - Une UE ne peut être supprimée tant qu’elle contient des matières; une classe ne peut être supprimée tant qu’elle possède des UE.
+
 ## Points différés
 
 - Les affectations de fonctions/services administratifs ne sont pas modélisées comme des rôles. Une fois leur besoin détaillé dans le cahier, elles devront rester distinctes des rôles et permissions.

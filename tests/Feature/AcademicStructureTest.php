@@ -7,6 +7,7 @@ use App\Models\Formation;
 use App\Models\Room;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -317,6 +318,64 @@ class AcademicStructureTest extends TestCase
             'level' => 'Licence 1',
             'default_room_id' => $room->id,
         ]);
+    }
+
+    public function test_classes_with_teaching_units_cannot_be_deleted(): void
+    {
+        $this->actingAs($this->academicDirector());
+        $formation = Formation::create([
+            'name' => 'Comptabilité',
+            'is_published' => false,
+        ]);
+        $room = $this->room();
+        $schoolClass = $formation->classes()->create([
+            'level' => 'Licence 1',
+            'default_room_id' => $room->id,
+            'is_published' => false,
+        ]);
+        $schoolClass->teachingUnits()->create([
+            'name' => 'Comptabilité générale',
+            'credits' => 6,
+            'semester_number' => 1,
+        ]);
+
+        $this->from(route('academic-structure.index'))
+            ->delete(route('academic-structure.classes.destroy', $schoolClass))
+            ->assertSessionHasErrors('catalog');
+
+        $this->assertModelExists($schoolClass);
+    }
+
+    public function test_structure_page_includes_teaching_units_with_their_subjects(): void
+    {
+        $director = $this->academicDirector();
+        $formation = Formation::create([
+            'name' => 'Informatique',
+            'is_published' => true,
+        ]);
+        $room = $this->room();
+        $schoolClass = $formation->classes()->create([
+            'level' => 'Licence 1',
+            'default_room_id' => $room->id,
+            'is_published' => true,
+        ]);
+        $teachingUnit = $schoolClass->teachingUnits()->create([
+            'name' => 'Mathématiques',
+            'credits' => 6,
+            'semester_number' => 1,
+        ]);
+        $teachingUnit->subjects()->create([
+            'name' => 'Algèbre',
+            'coefficient' => 2.00,
+        ]);
+
+        $this->actingAs($director)
+            ->get(route('academic-structure.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Dashboard/StructurePedagogique')
+                ->has('teachingUnits', 1)
+                ->where('teachingUnits.0.school_class.formation.name', 'Informatique')
+                ->where('teachingUnits.0.subjects.0.name', 'Algèbre'));
     }
 
     private function room(): Room

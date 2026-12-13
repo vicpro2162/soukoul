@@ -53,6 +53,8 @@ class AdmissionDemoSeederTest extends TestCase
         $this->assertDatabaseCount('academic_years', 1);
         $this->assertDatabaseCount('formations', 1);
         $this->assertDatabaseCount('classes', 1);
+        $this->assertDatabaseCount('teaching_units', 1);
+        $this->assertDatabaseCount('subjects', 1);
         $this->assertDatabaseCount('admission_applications', 1);
         $this->assertDatabaseCount('admission_application_histories', 1);
         $this->assertSame(
@@ -70,6 +72,8 @@ class AdmissionDemoSeederTest extends TestCase
         $this->assertDatabaseCount('academic_years', 0);
         $this->assertDatabaseCount('formations', 0);
         $this->assertDatabaseCount('classes', 0);
+        $this->assertDatabaseCount('teaching_units', 0);
+        $this->assertDatabaseCount('subjects', 0);
         $this->assertDatabaseCount('admission_applications', 0);
     }
 }

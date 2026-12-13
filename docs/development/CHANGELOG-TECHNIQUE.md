@@ -8,7 +8,7 @@
 - Exigences concernées : F-M02-02, F-M02-03; CU-02; contrôles d’accès des parcours M05 et M06 déjà implémentés.
 - Statut : implémenté et testé sur SQLite; migration de données locale à exécuter après sauvegarde habituelle.
 - Branche Git : `develop`
-- Commit associé : en attente.
+- Commit associé : `9266631` (`feat(admin): manage roles and permissions`).
 - Tag associé : aucun.
 
 ### 1. Travail effectué

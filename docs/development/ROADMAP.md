@@ -1,6 +1,6 @@
 # Feuille de route — ESAG-NDE
 
-Cette feuille de route reflète l’état vérifié au 2026-12-13. Les modules métier ne sont pas déclarés terminés sur la seule présence de routes ou de tableaux de bord.
+Cette feuille de route reflète l’état vérifié au 2026-12-14. Les modules métier ne sont pas déclarés terminés sur la seule présence de routes ou de tableaux de bord.
 
 ## P1 — Socle d’accès et règles d’inscription
 
@@ -11,8 +11,10 @@ Cette feuille de route reflète l’état vérifié au 2026-12-13. Les modules m
 - [x] M05 P1 : préinscription publique avec vérification d’e-mail, code de suivi, examen par le secrétariat, dépôt privé de pièces, conversion en étudiant et première connexion obligatoire.
 - [x] Livrer le socle M06 CU-22 et CU-23 : années/semestres et catalogue formations/classes.
 - [x] M09 P1 F-M09-01 / CU-35 : tableau de bord étudiant avec matricule et inscriptions liées au compte connecté.
+- [x] M02 P1 CU-02 / F-M02-02–03 : administration des rôles et permissions, catalogue d’accès et protections sur les actions existantes.
+- [x] Valider la matrice rôle/permission, les rôles multiples et la correspondance éditeur/communication.
+- [ ] M02 P1 CU-03 / F-M02-04 : gestion des utilisateurs et groupes, héritage des rôles et changement obligatoire du mot de passe provisoire.
 - [ ] M06 P1 : UE, matières et affectations d’étudiants/professeurs.
-- [ ] Valider la matrice rôle/permission, les rôles multiples et la correspondance éditeur/communication.
 
 ## P2 — Modules fonctionnels
 

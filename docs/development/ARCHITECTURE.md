@@ -12,12 +12,22 @@ L’application suit la structure conventionnelle Laravel :
 - `app/Models/AcademicYear.php`, `Semester.php`, `Formation.php` et `SchoolClass.php` modélisent le premier catalogue pédagogique.
 - `app/Http/Controllers/Director/AcademicStructureController.php` et les routes `academic-structure.*` donnent à la direction académique les opérations de gestion du catalogue.
 - `app/Http/Controllers/Admissions` gère les préinscriptions publiques et le suivi par code; `app/Http/Controllers/Secretariat` gère l’examen et l’inscription; `app/Http/Controllers/Student` gère la première connexion et le tableau de bord étudiant.
+- `app/Http/Controllers/Admin/RolePermissionController.php` et `resources/js/Pages/Admin/Roles/Index.jsx` administrent les rôles et les permissions, sous les contrôles super-administrateur et permission `roles.manage`.
+- `config/access_control.php` est le catalogue central des rôles, permissions, libellés et attributions initiales; `AccessControlSeeder` l’installe sans supprimer les permissions ajoutées manuellement aux rôles.
 - `app/Services/Admissions` contient le workflow partagé, le stockage privé des pièces, la génération des codes et la conversion en compte étudiant.
 - Les pages Inertia sont regroupées par parcours dans `resources/js/Pages/Admissions`, `Secretariat/Admissions` et `Etudiant`; les vues d’e-mails sont dans `resources/views/emails`.
 - Les migrations sous `database/migrations` définissent le socle Laravel, les tables Spatie et le début du domaine pédagogique.
 - Inertia transmet les pages Laravel vers React/JSX sous `resources/js/Pages`; Vite construit les ressources frontend.
 
-Le dépôt ne possède pas encore de routes API ni de politiques d’accès aux ressources scolaires. Le rôle de directeur académique protège la gestion du catalogue, mais le contrôle de rôle ne remplace pas les autorisations par ressource qui devront protéger les dossiers personnels.
+Les dashboards restent contrôlés par rôle. Les actions implémentées de gestion des admissions et de la structure pédagogique vérifient également leurs permissions dédiées; les futurs modules devront ajouter leurs propres permissions et politiques d’accès aux ressources scolaires. Les contrôles de rôle ne remplacent pas les autorisations par ressource qui doivent protéger les dossiers personnels.
+
+## Accès et sécurité M02 — rôles et permissions P1
+
+- Spatie Laravel Permission gère les rôles, permissions et affectations cumulatives; un utilisateur peut conserver plusieurs rôles directs.
+- Le catalogue de permissions s’appuie sur CU-02/CU-03 et prévoit aussi les actions attendues des modules futurs. Les droits initiaux sont limités aux cas d’usage de chaque acteur; le super-administrateur reçoit l’ensemble des permissions du catalogue.
+- Les routes de traitement des admissions distinguent consultation, examen et inscription. La gestion de la structure pédagogique requiert `academic_structure.manage`.
+- Le rôle système `editeur` est migré vers `communication`; les affectations et permissions existantes sont conservées.
+- La gestion des utilisateurs/groupes, l’héritage des rôles de groupe, la MFA et le journal d’audit restent à implémenter.
 
 ## Catalogue pédagogique implémenté
 

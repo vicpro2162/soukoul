@@ -61,7 +61,20 @@
   - Si le mot de passe provisoire expire, le lien Laravel de réinitialisation reçu à l’adresse vérifiée permet d’établir un mot de passe et termine l’état de première connexion.
 - Un conflit avec un e-mail déjà utilisé bloque la conversion; aucun compte existant n’est modifié ou rattaché automatiquement.
 
+## DT-007 — Matrice d’accès M02 P1
+
+- Date : 2026-12-14
+- Statut : appliqué pour CU-02 et les actions métier déjà disponibles
+- Décision :
+  - Les permissions sont enregistrées par action et module dans `config/access_control.php`; les cumuls de rôles accordent l’union des droits.
+  - Le super-administrateur possède toutes les permissions du catalogue et son rôle système ne peut pas être modifié ou supprimé depuis l’interface.
+  - La matrice initiale associe les droits aux acteurs et aux cas d’utilisation du cahier. Elle inclut les permissions anticipées des modules à venir, sans déclarer ces modules comme implémentés.
+  - Les rôles système ne peuvent pas être renommés, car leur identifiant est référencé par les contrôles d’accès et les tableaux de bord. Les rôles personnalisés peuvent être créés, modifiés et supprimés s’ils ne sont pas attribués.
+  - `communication` devient le rôle canonique de l’acteur Communication. La migration reprend les affectations et permissions de `editeur`; elle est volontairement non réversible automatiquement afin de ne pas perdre l’origine de rôles fusionnés.
+- Les routes de traitement des admissions distinguent consultation, examen et inscription; la gestion du catalogue pédagogique contrôle la permission dédiée.
+- Périmètre restant : gestion des utilisateurs/groupes (CU-03), MFA (CU-04), journal d’audit (CU-05) et sécurisation par ressource des prochains modules.
+
 ## Points différés
 
-- La correspondance ou séparation entre les rôles « éditeur » et « communication » est reportée à la validation de la matrice des rôles.
-- La politique d’attribution de plusieurs rôles à une même personne, ainsi que les permissions associées à chaque fonction/service, reste à définir.
+- Les affectations de rôles héritées des groupes s’ajouteront aux rôles directs, sans les remplacer; la gestion des groupes est la prochaine tranche M02 P1.
+- Les permissions attachées à des fonctions/services administratifs ne doivent pas être confondues avec les rôles; leur modélisation sera traitée dans la gestion des utilisateurs/groupes.

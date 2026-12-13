@@ -17,6 +17,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -76,7 +77,7 @@ class AdmissionWorkflowTest extends TestCase
                 ->where('application.status', 'Soumis'));
     }
 
-    public function test_only_secretariat_can_review_and_transitions_are_enforced(): void
+    public function test_admission_permissions_control_review_and_transitions_are_enforced(): void
     {
         Mail::fake();
         [$year, $schoolClass] = $this->publishedAdmissionTarget();
@@ -116,6 +117,24 @@ class AdmissionWorkflowTest extends TestCase
             AdmissionStatusUpdated::class,
             fn (AdmissionStatusUpdated $mail): bool => str_contains($mail->render(), 'En examen'),
         );
+    }
+
+    public function test_a_custom_role_with_admission_view_permission_can_access_the_dossier_list(): void
+    {
+        $role = Role::create([
+            'name' => 'responsable-admissions',
+            'guard_name' => 'web',
+        ]);
+        $role->givePermissionTo(Permission::create([
+            'name' => 'admissions.view',
+            'guard_name' => 'web',
+        ]));
+        $user = User::factory()->create();
+        $user->assignRole($role);
+
+        $this->actingAs($user)
+            ->get(route('secretariat.admissions.index'))
+            ->assertOk();
     }
 
     public function test_missing_documents_require_a_candidate_upload_and_secretariat_action(): void
@@ -410,10 +429,24 @@ class AdmissionWorkflowTest extends TestCase
 
     private function userWithRole(string $role): User
     {
-        Role::findOrCreate($role, 'web');
+        $roleModel = Role::findOrCreate($role, 'web');
+        $roleModel->givePermissionTo(
+            Permission::firstOrCreate([
+                'name' => 'admissions.view',
+                'guard_name' => 'web',
+            ]),
+            Permission::firstOrCreate([
+                'name' => 'admissions.review',
+                'guard_name' => 'web',
+            ]),
+            Permission::firstOrCreate([
+                'name' => 'admissions.enroll',
+                'guard_name' => 'web',
+            ]),
+        );
 
         $user = User::factory()->create();
-        $user->assignRole($role);
+        $user->assignRole($roleModel);
 
         return $user;
     }

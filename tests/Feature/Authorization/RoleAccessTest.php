@@ -4,6 +4,7 @@ namespace Tests\Feature\Authorization;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -49,5 +50,22 @@ class RoleAccessTest extends TestCase
     {
         $this->get(route('etudiant.dashboard'))
             ->assertRedirect(route('login'));
+    }
+
+    public function test_communication_role_uses_the_canonical_dashboard_route(): void
+    {
+        $role = Role::create([
+            'name' => 'communication',
+            'guard_name' => 'web',
+        ]);
+        $user = User::factory()->create();
+        $user->assignRole($role);
+
+        $this->actingAs($user)
+            ->get(route('communication.dashboard'))
+            ->assertInertia(fn (Assert $page) => $page->component('Dashboard/Communication'));
+
+        $this->get(route('editeur.dashboard'))
+            ->assertRedirect(route('communication.dashboard'));
     }
 }

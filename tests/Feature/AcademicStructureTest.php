@@ -6,6 +6,7 @@ use App\Models\AcademicYear;
 use App\Models\Formation;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -13,7 +14,7 @@ class AcademicStructureTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_only_academic_directors_can_view_the_structure_manager(): void
+    public function test_structure_manager_requires_its_specific_permission(): void
     {
         $this->get(route('academic-structure.index'))
             ->assertRedirect(route('login'));
@@ -22,9 +23,37 @@ class AcademicStructureTest extends TestCase
             ->get(route('academic-structure.index'))
             ->assertForbidden();
 
+        $roleWithoutPermission = Role::create([
+            'name' => 'directeur-sans-droit',
+            'guard_name' => 'web',
+        ]);
+        $userWithoutPermission = User::factory()->create();
+        $userWithoutPermission->assignRole($roleWithoutPermission);
+        $this->actingAs($userWithoutPermission)
+            ->get(route('academic-structure.index'))
+            ->assertForbidden();
+
         $director = $this->academicDirector();
 
         $this->actingAs($director)
+            ->get(route('academic-structure.index'))
+            ->assertOk();
+    }
+
+    public function test_custom_role_with_structure_permission_can_open_manager(): void
+    {
+        $role = Role::create([
+            'name' => 'gestionnaire-academique',
+            'guard_name' => 'web',
+        ]);
+        $role->givePermissionTo(Permission::create([
+            'name' => 'academic_structure.manage',
+            'guard_name' => 'web',
+        ]));
+        $user = User::factory()->create();
+        $user->assignRole($role);
+
+        $this->actingAs($user)
             ->get(route('academic-structure.index'))
             ->assertOk();
     }
@@ -202,6 +231,10 @@ class AcademicStructureTest extends TestCase
         ]);
         $director = User::factory()->create();
         $director->assignRole($role);
+        $role->givePermissionTo(Permission::create([
+            'name' => 'academic_structure.manage',
+            'guard_name' => 'web',
+        ]));
 
         return $director;
     }

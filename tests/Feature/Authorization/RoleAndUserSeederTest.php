@@ -17,6 +17,11 @@ class RoleAndUserSeederTest extends TestCase
         $this->app->make(RoleAndUserSeeder::class)->run();
 
         $this->assertDatabaseCount('roles', 9);
+        $this->assertDatabaseHas('roles', [
+            'name' => 'communication',
+            'guard_name' => 'web',
+        ]);
+        $this->assertDatabaseMissing('roles', ['name' => 'editeur']);
         $this->assertDatabaseCount('users', 0);
     }
 }

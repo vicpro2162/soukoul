@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\RolePermissionController;
 use App\Http\Controllers\Admissions\AdmissionTrackingController;
 use App\Http\Controllers\Admissions\PublicAdmissionController;
 use App\Http\Controllers\Director\AcademicStructureController;
@@ -64,11 +65,22 @@ Route::middleware(['auth', 'student.credentials.completed'])->group(function () 
         ->middleware('role:super-administrateur')
         ->name('admin.dashboard');
 
+    Route::middleware(['role:super-administrateur', 'permission:roles.manage'])
+        ->prefix('admin/roles')
+        ->name('admin.roles.')
+        ->controller(RolePermissionController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::put('/{role}', 'update')->name('update');
+            Route::delete('/{role}', 'destroy')->name('destroy');
+        });
+
     Route::get('/directeur/dashboard', fn () => Inertia::render('Dashboard/Directeur'))
         ->middleware('role:directeur-academique')
         ->name('directeur.dashboard');
 
-    Route::middleware('role:directeur-academique')
+    Route::middleware('permission:academic_structure.manage')
         ->prefix('directeur/structure-pedagogique')
         ->name('academic-structure.')
         ->group(function () {
@@ -107,25 +119,29 @@ Route::middleware(['auth', 'student.credentials.completed'])->group(function () 
         ->middleware('role:secretariat')
         ->name('secretariat.dashboard');
 
-    Route::middleware('role:secretariat')
-        ->prefix('secretariat/admissions')
+    Route::prefix('secretariat/admissions')
         ->name('secretariat.admissions.')
         ->group(function () {
-            Route::get('/', [AdmissionApplicationController::class, 'index'])->name('index');
+            Route::get('/', [AdmissionApplicationController::class, 'index'])
+                ->middleware('permission:admissions.view')
+                ->name('index');
             Route::get('/{admissionApplication}', [AdmissionApplicationController::class, 'show'])
+                ->middleware('permission:admissions.view')
                 ->name('show');
             Route::put('/{admissionApplication}/statut', [AdmissionApplicationController::class, 'updateStatus'])
+                ->middleware('permission:admissions.review')
                 ->name('status.update');
             Route::get('/{admissionApplication}/pieces/{attachment}', [
                 AdmissionApplicationController::class,
                 'downloadAttachment',
-            ])->scopeBindings()->name('attachments.download');
+            ])->scopeBindings()->middleware('permission:admissions.view')->name('attachments.download');
             Route::post('/{admissionApplication}/inscription', [AdmissionApplicationController::class, 'convert'])
+                ->middleware('permission:admissions.enroll')
                 ->name('enrollment.store');
             Route::post('/{admissionApplication}/identifiants', [
                 AdmissionApplicationController::class,
                 'resendCredentials',
-            ])->name('credentials.resend');
+            ])->middleware('permission:admissions.enroll')->name('credentials.resend');
         });
 
     Route::get('/comptabilite/dashboard', fn () => Inertia::render('Dashboard/Comptabilite'))
@@ -136,8 +152,12 @@ Route::middleware(['auth', 'student.credentials.completed'])->group(function () 
         ->middleware('role:surveillance')
         ->name('surveillance.dashboard');
 
-    Route::get('/editeur/dashboard', fn () => Inertia::render('Dashboard/Editeur'))
-        ->middleware('role:editeur')
+    Route::get('/communication/dashboard', fn () => Inertia::render('Dashboard/Communication'))
+        ->middleware('role:communication')
+        ->name('communication.dashboard');
+
+    Route::get('/editeur/dashboard', fn () => redirect()->route('communication.dashboard'))
+        ->middleware('role:communication')
         ->name('editeur.dashboard');
 });
 

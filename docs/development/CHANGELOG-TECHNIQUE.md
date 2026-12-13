@@ -1,5 +1,78 @@
 # Changelog technique — ESAG-NDE
 
+## Intervention : Administration des rôles et permissions M02 P1
+
+- Date : 2026-12-14
+- Version : non publiée
+- Module : M02 — Accès et sécurité
+- Exigences concernées : F-M02-02, F-M02-03; CU-02; contrôles d’accès des parcours M05 et M06 déjà implémentés.
+- Statut : implémenté et testé sur SQLite; migration de données locale à exécuter après sauvegarde habituelle.
+- Branche Git : `develop`
+- Commit associé : en attente.
+- Tag associé : aucun.
+
+### 1. Travail effectué
+
+- Ajout d’une interface super-administrateur pour créer des rôles personnalisés, modifier leurs permissions et supprimer les rôles personnalisés non attribués.
+- Mise en place d’un catalogue central de permissions par module, avec des attributions initiales alignées sur les acteurs et cas d’utilisation connus.
+- Protection du rôle super-administrateur et des identifiants des rôles système; validation stricte des permissions choisies.
+- Les routes d’admission séparent consultation, examen et inscription; la gestion de la structure pédagogique exige sa permission de gestion.
+- Migration des affectations et permissions de `editeur` vers le rôle canonique `communication`. Si les deux rôles existent, leurs affectations et permissions sont réunies.
+- La migration de renommage est volontairement non réversible automatiquement, car une fusion de rôles ne permet pas de reconstituer sans ambiguïté les affectations antérieures.
+
+### 2. Fichiers créés
+
+- `config/access_control.php` — catalogue canonique des rôles, permissions, libellés et droits initiaux.
+- `app/Http/Controllers/Admin/RolePermissionController.php` — lecture et opérations de gestion des rôles.
+- `resources/js/Pages/Admin/Roles/Index.jsx` — interface de gestion et d’affectation des permissions.
+- `resources/js/Pages/Dashboard/Communication.jsx` — page d’accueil minimale pour le rôle Communication canonique.
+- `database/seeders/AccessControlSeeder.php` — création idempotente du catalogue et des droits initiaux.
+- `database/migrations/2026_12_14_000000_migrate_editeur_role_to_communication.php` — migration préservant les affectations lors du renommage/fusion.
+- `tests/Feature/Authorization/RolePermissionManagementTest.php` — contrôle d’accès, cycle de vie des rôles et catalogue.
+- `tests/Feature/Authorization/CommunicationRoleMigrationTest.php` — vérification de la fusion d’affectations et permissions.
+
+### 3. Fichiers modifiés
+
+- `bootstrap/app.php` — enregistrement du middleware Spatie `permission`.
+- `routes/web.php` — routes admin protégées et permissions appliquées aux admissions/structure pédagogique; route de compatibilité éditeur.
+- `app/Support/RedirectByRole.php` — redirection vers le dashboard Communication avec le nom canonique.
+- `database/seeders/RoleAndUserSeeder.php` et `DatabaseSeeder.php` — remplacement du rôle éditeur et ajout du seeder d’accès.
+- `resources/js/Pages/Dashboard/Admin.jsx` — lien vers la gestion des rôles.
+- `routes/web.php` — route de dashboard Communication servie par le nouveau composant.
+- `tests/Feature/AcademicStructureTest.php` et `AdmissionWorkflowTest.php` — attribution des permissions nécessaires aux scénarios autorisés.
+- `tests/Feature/Authorization/RoleAndUserSeederTest.php` — vérification du rôle canonique.
+- `tests/Feature/Authorization/RoleAccessTest.php` — vérification du dashboard Communication et de sa route de compatibilité.
+- `docs/development/ARCHITECTURE.md`, `ROADMAP.md`, `DECISIONS-TECHNIQUES.md` et `CHANGELOG.md` — documentation du modèle et de l’avancement.
+
+### 4. Fichiers supprimés
+
+- Aucun.
+
+### 5. Base de données
+
+- Migration de données : `editeur` → `communication`, avec fusion des tables Spatie `model_has_roles` et `role_has_permissions` en cas de doublon.
+- Aucun changement structurel du schéma.
+- Le seeder `AccessControlSeeder` crée les permissions du catalogue et les droits initiaux; il doit être exécuté après le déploiement.
+
+### 6. Tests
+
+- `php artisan test` — réussi : 55 tests, 346 assertions.
+- `npm run build` — réussi.
+- Pint et `git diff --check` — réussis.
+
+### 7. Sécurité
+
+- Seul un super-administrateur possédant `roles.manage` accède à l’interface.
+- Les rôles système ne peuvent être supprimés; le rôle super-administrateur ne peut être modifié; les rôles personnalisés attribués à un utilisateur ne peuvent pas être supprimés.
+- Les permissions reçues par requête sont limitées au catalogue connu.
+- Les contrôles de permission complètent les contrôles de rôle sur les opérations concernées. L’isolation par ressource des futurs modules reste requise.
+
+### 8. État final
+
+- Le super-administrateur peut administrer les rôles et permissions dans l’interface, et les contrôles d’accès des admissions et du catalogue pédagogique utilisent la matrice.
+- La gestion des utilisateurs/groupes (CU-03), les mots de passe provisoires, la MFA et le journal d’audit ne sont pas inclus dans cette tranche.
+- Pour activer les permissions et convertir les anciennes affectations en base : exécuter `php artisan migrate`, puis `php artisan db:seed --class=AccessControlSeeder`.
+
 ## Intervention : Tableau de bord étudiant M09 P1
 
 - Date : 2026-12-13

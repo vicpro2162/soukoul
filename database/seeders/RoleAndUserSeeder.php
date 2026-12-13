@@ -11,20 +11,7 @@ class RoleAndUserSeeder extends Seeder
 {
     public function run(): void
     {
-        // Création des rôles
-        $roles = [
-            'super-administrateur',
-            'directeur-academique',
-            'professeur',
-            'etudiant',
-            'candidat',
-            'secretariat',
-            'comptabilite',
-            'surveillance',
-            'editeur',
-        ];
-
-        foreach ($roles as $role) {
+        foreach (array_keys(config('access_control.roles')) as $role) {
             Role::firstOrCreate(['name' => $role]);
         }
 
@@ -42,7 +29,7 @@ class RoleAndUserSeeder extends Seeder
             ['name' => 'Secrétariat', 'email' => 'secretariat@esagnde.test', 'password' => 'password', 'role' => 'secretariat'],
             ['name' => 'Comptabilité', 'email' => 'compta@esagnde.test', 'password' => 'password', 'role' => 'comptabilite'],
             ['name' => 'Surveillance', 'email' => 'surveillance@esagnde.test', 'password' => 'password', 'role' => 'surveillance'],
-            ['name' => 'Éditeur', 'email' => 'editeur@esagnde.test', 'password' => 'password', 'role' => 'editeur'],
+            ['name' => 'Communication', 'email' => 'editeur@esagnde.test', 'password' => 'password', 'role' => 'communication'],
         ];
 
         foreach ($users as $userData) {

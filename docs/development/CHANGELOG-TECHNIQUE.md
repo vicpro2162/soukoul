@@ -8,7 +8,7 @@
 - Exigences concernées : parcours P1 demandé; divergence assumée avec F-M05-01/CU-15 et RG-03/D-01 du cahier, qui prévoient un compte candidat préalable. Les autres références détaillées sont à rapprocher du cahier complet.
 - Statut : implémenté et testé; validation finale réussie.
 - Branche Git : `develop`
-- Commit associé : `65e555c` (`feat(admissions): implement pre-registration workflow`)
+- Commit associé : `65e555c` (`feat(admissions): implement pre-registration workflow`); correction MySQL à enregistrer.
 - Tag associé : aucun.
 
 ### 1. Travail effectué
@@ -24,7 +24,8 @@
 - Ajout d’un mot de passe provisoire unique, transmis par e-mail et valable 24 heures. Première connexion forcée : confirmation de l’adresse vérifiée et choix d’un nouveau mot de passe; ensuite, connexion par e-mail. La réinitialisation par lien permet aussi de terminer la première connexion après expiration.
 - Ajout de commentaires courts en français pour les règles métier non évidentes; organisation des contrôleurs et pages par rôle pour les espaces concernés.
 - Les pièces sont facultatives au dépôt initial; PDF/JPEG/PNG, 10 Mo maximum par fichier, sur le disque privé Laravel. Le suivi expire 12 mois après une décision finale; un refus libère l’adresse pour une nouvelle demande sur la même année.
-- Les choix métier et l’écart au cahier sont documentés dans `DECISIONS-TECHNIQUES.md`. Aucune migration n’a été exécutée sur une base persistante.
+- Les choix métier et l’écart au cahier sont documentés dans `DECISIONS-TECHNIQUES.md`. Après autorisation, les migrations ont été appliquées à la base locale `esag_nde`; aucune table ou donnée n’a été supprimée.
+- Le nom de l’index de l’historique a été raccourci pour respecter la limite MySQL de 64 caractères. Une exécution partielle a été réparée en ajoutant l’index manquant et en enregistrant la migration, sans supprimer la table.
 
 ### 2. Fichiers créés
 
@@ -95,7 +96,9 @@ Aucun fichier du projet n’a été supprimé. Les fichiers temporaires génér�
 
 ### 5. Base de données
 
-- Sept migrations additives ont été créées; aucune migration destructive ni exécution sur une base persistante.
+- Sept migrations additives ont été créées; aucune migration destructive.
+- Après inspection du schéma, la migration Spatie déjà présente a été marquée comme exécutée (batch 2); les autres migrations M06/M05 ont ensuite été appliquées à la base locale.
+- La migration `admission_application_histories` a échoué une première fois sur un nom d’index trop long. L’index raccourci a été ajouté à la table partielle et la migration a été enregistrée (batch 4); les migrations restantes se sont terminées (batch 5).
 - `admission_applications` : année, classe, coordonnées, statut, empreinte du code, vérification e-mail, dates et message public; unicité de l’adresse active par année.
 - `admission_application_histories` : états précédent/suivant, message, auteur et date.
 - `admission_attachments` : disque/chemin privé, nom nettoyé, type MIME, taille et indicateur de pièce demandée.
@@ -112,6 +115,7 @@ Aucun fichier du projet n’a été supprimé. Les fichiers temporaires génér�
 - `vendor/bin/pint --format agent ...` — réussi sur les fichiers PHP M05 concernés.
 - `composer validate --no-check-publish` — réussi.
 - `php artisan route:list --name=admissions --no-ansi` — 13 routes d’admission et de secrétariat enregistrées.
+- `php artisan migrate:status --no-ansi` — toutes les migrations marquées `Ran` après la réparation.
 - `git diff --check` — réussi.
 - Un lancement parallèle des deux suites a exposé une collision du répertoire de stockage factice; l’assertion globale concernée a été retirée, puis les deux suites ont passé séquentiellement.
 - Les premiers essais ont aussi révélé un environnement sans GD et un état d’authentification de test; ceux-ci ont été corrigés sans ajouter de dépendance.
@@ -129,7 +133,7 @@ Aucun fichier du projet n’a été supprimé. Les fichiers temporaires génér�
 
 Fonctionnel et couvert par les tests ciblés : dépôt, confirmation e-mail, suivi par code, traitement du secrétariat, dépôt privé des pièces demandées, inscription après acceptation et première connexion étudiant.
 
-Restant : valider le parcours sans compte candidat dans le cahier; réaliser les entretiens/tests de sélection et la messagerie de dossier; valider la matrice complète rôles/permissions; vérifier la configuration e-mail de déploiement. Le commit local est créé; aucun tag ni push n’est effectué.
+Restant : valider le parcours sans compte candidat dans le cahier; réaliser les entretiens/tests de sélection et la messagerie de dossier; valider la matrice complète rôles/permissions; vérifier la configuration e-mail de déploiement. Le formulaire s’ouvre, mais le catalogue de la base locale est vide; ajouter une année et une formation/classe publiée pour pouvoir soumettre une préinscription. Aucun tag ni push n’est effectué.
 
 ## Intervention : Stabilisation P1 des accès et des comptes de démonstration
 

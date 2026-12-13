@@ -19,7 +19,10 @@ return new class extends Migration
             $table->foreignId('changed_by_user_id')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamp('created_at');
 
-            $table->index(['admission_application_id', 'created_at']);
+            $table->index(
+                ['admission_application_id', 'created_at'],
+                'admission_app_hist_app_created_idx',
+            );
         });
     }
 

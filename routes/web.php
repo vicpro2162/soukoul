@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\Admissions\AdmissionTrackingController;
 use App\Http\Controllers\Admissions\PublicAdmissionController;
 use App\Http\Controllers\Director\AcademicStructureController;
+use App\Http\Controllers\Director\StudentEnrollmentController;
 use App\Http\Controllers\Director\SubjectController;
 use App\Http\Controllers\Director\TeachingUnitController;
 use App\Http\Controllers\ProfileController;
@@ -145,6 +146,8 @@ Route::middleware(['auth', 'active.user', 'student.credentials.completed'])->gro
             Route::post('/matieres', [SubjectController::class, 'store'])->name('subjects.store');
             Route::put('/matieres/{subject}', [SubjectController::class, 'update'])->name('subjects.update');
             Route::delete('/matieres/{subject}', [SubjectController::class, 'destroy'])->name('subjects.destroy');
+
+            Route::post('/inscriptions', [StudentEnrollmentController::class, 'store'])->name('enrollments.store');
         });
 
     Route::get('/professeur/dashboard', fn () => Inertia::render('Dashboard/Professeur'))

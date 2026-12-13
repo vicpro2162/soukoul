@@ -11,7 +11,7 @@ Cette feuille de route reflète l’état vérifié au 2026-12-13. Les modules m
 - [x] M05 P1 : préinscription publique avec vérification d’e-mail, code de suivi, examen par le secrétariat, dépôt privé de pièces, conversion en étudiant et première connexion obligatoire.
 - [x] M06 CU-22 et CU-23 / F-M06-01–02 : gérer les années, semestres, formations, classes et salles par défaut.
 - [x] M06 P1 CU-24 / F-M06-03–04 : gérer les UE par classe et semestre, ainsi que leurs matières, crédits et coefficients.
-- [ ] M06 P1 CU-25 / F-M06-05 : affecter les étudiants aux classes.
+- [x] M06 P1 CU-25 / F-M06-05 : inscrire un étudiant dans une classe pour une année académique, sans doublon annuel.
 - [ ] M06 P1 CU-26 / F-M06-06 : affecter les matières aux professeurs par classe.
 - [x] M09 P1 F-M09-01 / CU-35 : tableau de bord étudiant avec matricule et inscriptions liées au compte connecté.
 - [x] M02 P1 CU-02 / F-M02-02–03 : administration des rôles et permissions, catalogue d’accès et protections sur les actions existantes.

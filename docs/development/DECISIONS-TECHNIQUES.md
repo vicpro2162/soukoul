@@ -112,6 +112,16 @@
   - Aucune unicité de nom ou de code n’est ajoutée, car le cahier ne fixe pas cette règle.
   - Une UE ne peut être supprimée tant qu’elle contient des matières; une classe ne peut être supprimée tant qu’elle possède des UE.
 
+## DT-011 — Réinscription annuelle M06 CU-25
+
+- Date : 2026-12-13
+- Statut : appliqué après confirmation de l’utilisateur; règles de paiement réservées à M10.
+- Décision :
+  - Une inscription relie un étudiant, une classe et une année académique. La contrainte existante interdit deux inscriptions du même étudiant pour la même année.
+  - Une réinscription dans une année ultérieure crée une nouvelle inscription; une inscription existante n’est ni déplacée ni supprimée dans l’interface CU-25.
+  - L’admission conserve la création automatique de l’inscription initiale.
+  - L’utilisateur indique 40 000 FCFA pour la première année et 20 000 FCFA pour la réinscription en deuxième année. CU-25 ne collecte ni ne comptabilise ces paiements; ils seront traités dans M10. Les tarifs des années ultérieures restent à préciser avant M10.
+
 ## Points différés
 
 - Les affectations de fonctions/services administratifs ne sont pas modélisées comme des rôles. Une fois leur besoin détaillé dans le cahier, elles devront rester distinctes des rôles et permissions.

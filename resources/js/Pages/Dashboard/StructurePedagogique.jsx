@@ -9,6 +9,7 @@ import { useState } from 'react';
 
 function CatalogSection({
     title,
+    description,
     idPrefix,
     fields,
     items,
@@ -72,6 +73,7 @@ function CatalogSection({
     return (
         <section className="rounded-lg bg-white p-6 shadow-sm">
             <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
+            {description && <p className="mt-1 text-sm text-gray-600">{description}</p>}
 
             <form onSubmit={submit} className="mt-4 space-y-4">
                 {fields.map((field) => {
@@ -152,18 +154,24 @@ function CatalogSection({
                 {items.map((item) => (
                     <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                         <span className="text-sm text-gray-800">{describeItem(item)}</span>
-                        <div className="flex gap-2">
-                            <button
-                                type="button"
-                                onClick={() => edit(item)}
-                                className="rounded-md border border-gray-300 px-3 py-1 text-sm text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                            >
-                                Modifier
-                            </button>
-                            <DangerButton type="button" onClick={() => remove(item)}>
-                                Supprimer
-                            </DangerButton>
-                        </div>
+                        {(updateRoute || deleteRoute) && (
+                            <div className="flex gap-2">
+                                {updateRoute && (
+                                    <button
+                                        type="button"
+                                        onClick={() => edit(item)}
+                                        className="rounded-md border border-gray-300 px-3 py-1 text-sm text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                    >
+                                        Modifier
+                                    </button>
+                                )}
+                                {deleteRoute && (
+                                    <DangerButton type="button" onClick={() => remove(item)}>
+                                        Supprimer
+                                    </DangerButton>
+                                )}
+                            </div>
+                        )}
                     </li>
                 ))}
                 {items.length === 0 && (
@@ -179,6 +187,8 @@ export default function StructurePedagogique({
     formations,
     rooms,
     teachingUnits: rawTeachingUnits,
+    students,
+    enrollments,
     success,
     errors,
 }) {
@@ -368,6 +378,46 @@ export default function StructurePedagogique({
                         deleteRoute="academic-structure.classes.destroy"
                         describeItem={(schoolClass) =>
                             `${schoolClass.formation_name} — ${schoolClass.level} — Salle par défaut : ${schoolClass.default_room_label} (${schoolClass.is_published ? 'Publiée' : 'Brouillon'})`
+                        }
+                    />
+
+                    <CatalogSection
+                        title="Inscriptions annuelles aux classes"
+                        description={`${students.length === 0 ? 'Aucun étudiant issu d’une admission n’est encore disponible. ' : ''}Chaque étudiant peut avoir une inscription par année académique. Les frais d’inscription et de réinscription seront gérés dans le module Finances.`}
+                        idPrefix="enrollment"
+                        fields={[
+                            {
+                                name: 'student_id',
+                                label: 'Étudiant',
+                                type: 'select',
+                                options: students.map((student) => ({
+                                    value: student.id,
+                                    label: `${student.student_number} — ${student.name}`,
+                                })),
+                            },
+                            {
+                                name: 'academic_year_id',
+                                label: 'Année académique',
+                                type: 'select',
+                                options: academicYears.map((year) => ({
+                                    value: year.id,
+                                    label: year.label,
+                                })),
+                            },
+                            {
+                                name: 'school_class_id',
+                                label: 'Classe / niveau',
+                                type: 'select',
+                                options: classes.map((schoolClass) => ({
+                                    value: schoolClass.id,
+                                    label: `${schoolClass.formation_name} — ${schoolClass.level}`,
+                                })),
+                            },
+                        ]}
+                        items={enrollments}
+                        storeRoute="academic-structure.enrollments.store"
+                        describeItem={(enrollment) =>
+                            `${enrollment.student_number} — ${enrollment.student_name} — ${enrollment.class_name} — ${enrollment.academic_year} (inscrit le ${enrollment.enrolled_at})`
                         }
                     />
 

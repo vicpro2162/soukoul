@@ -48,8 +48,10 @@ Les dashboards restent contrôlés par rôle. Les actions implémentées de gest
 - Chaque nouvelle classe ou classe modifiée dans l’interface doit avoir une salle par défaut. La FK demeure nullable pour les classes historiques, et une salle référencée ne peut pas être supprimée.
 - Une UE est rattachée à une classe/niveau et au numéro de semestre de parcours (1 à 6); elle porte des crédits entiers strictement positifs.
 - Les matières appartiennent à une UE et portent un coefficient décimal (4,2) strictement positif. Les suppressions d’UE utilisées par des matières et de classes ayant des UE sont refusées.
+- `StudentEnrollment` associe un étudiant à une classe et à une année académique; la contrainte unique étudiant/année permet une nouvelle inscription lors d’une année ultérieure, sans modifier l’affectation historique.
+- La direction peut ajouter une inscription annuelle, mais pas la déplacer ou la supprimer depuis cette interface. La conversion d’admission conserve son inscription initiale.
 - La gestion se fait dans `Dashboard/StructurePedagogique`, réservée au rôle directeur académique.
-- Les affectations, inscriptions et données d’admission ne sont pas incluses dans cette tranche.
+- Les affectations de matières aux professeurs et les opérations financières restent à réaliser.
 
 ## Espace étudiant M09 — tableau de bord P1
 

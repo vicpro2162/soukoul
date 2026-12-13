@@ -699,3 +699,48 @@ Fonctionnel et vérifié : CU-23 couvre les années, semestres, formations, clas
 Fonctionnel et vérifié : CU-24 permet de créer, modifier et supprimer les UE et matières, avec les règles de crédits, semestre et coefficient du cahier.
 
 À faire ensuite : M06 CU-25, affectation des étudiants aux classes. Aucun tag ni push n’a été effectué pour cette intervention.
+
+## Intervention : Inscriptions annuelles des étudiants aux classes
+
+- Date : 2026-12-13
+- Version : non publiée
+- Module : M06 — Structure pédagogique
+- Exigence concernée : F-M06-05 / CU-25.
+- Statut : création et consultation des inscriptions annuelles implémentées et vérifiées.
+- Décision métier : une affectation par étudiant/année, sans déplacement ni suppression; réinscription l’année suivante crée une ligne distincte (DT-011).
+- Branche Git : `develop`
+- Tag associé : aucun.
+
+### 1. Travail effectué
+
+- Ajout du formulaire de réinscription annuelle des étudiants à une classe et de la liste des affectations existantes.
+- Réutilisation de `student_enrollments` et de son unicité étudiant/année; aucune migration n’a été nécessaire.
+- Le flux d’admission conserve l’inscription initiale; la structure pédagogique ajoute les inscriptions des années ultérieures.
+- Les données de paiement ne sont pas collectées dans ce module. Les montants indiqués par l’utilisateur (40 000 FCFA en première année, 20 000 FCFA pour la réinscription en deuxième année) sont réservés au module M10; les règles des années ultérieures devront être confirmées.
+
+### 2. Fichiers créés
+
+- `app/Http/Controllers/Director/StudentEnrollmentController.php` — création transactionnelle d’une inscription annuelle avec verrouillage de l’étudiant.
+- `app/Http/Requests/StudentEnrollmentRequest.php` — validation des identifiants et refus d’un doublon annuel.
+- `tests/Feature/Director/StudentEnrollmentControllerTest.php` — réinscription d’une année ultérieure, blocage du doublon et affichage des inscriptions.
+
+### 3. Fichiers modifiés
+
+- `app/Http/Controllers/Director/AcademicStructureController.php` — partage des étudiants et inscriptions avec projections limitées aux données nécessaires.
+- `routes/web.php` — route de création protégée par `academic_structure.manage`.
+- `resources/js/Pages/Dashboard/StructurePedagogique.jsx` — formulaire et historique non modifiable/supprimable des inscriptions.
+- `docs/development/ARCHITECTURE.md`, `DECISIONS-TECHNIQUES.md`, `ROADMAP.md`, `CHANGELOG.md` — documentation CU-25 et règle de réinscription.
+
+### 4. Tests et vérifications
+
+- `php artisan test --compact` — réussi : 80 tests, 539 assertions.
+- `npm run build` — réussi avec Vite 8.4.2.
+- `vendor/bin/pint --dirty --format agent` — réussi.
+- `php artisan route:list --name=academic-structure --no-ansi` — 23 routes de structure confirmées.
+- `git diff --check` — réussi.
+
+### 5. État final
+
+Fonctionnel et vérifié : un étudiant peut être inscrit dans une classe pour une nouvelle année, sans doublon et sans modifier les années précédentes.
+
+À faire ensuite : M06 CU-26, affectation des matières aux professeurs par classe. Aucun tag ni push n’a été effectué pour cette intervention.

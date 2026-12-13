@@ -12,6 +12,7 @@
 - Ajout du socle de gestion des années académiques, semestres, formations et classes/niveaux par la direction académique.
 - M06 CU-23 : gestion des salles (bâtiment, code, type), affectation d’une salle par défaut aux classes et protection des salles utilisées.
 - M06 CU-24 : gestion des unités d’enseignement par classe et semestre, avec matières, crédits positifs et coefficients décimaux validés.
+- M06 CU-25 : réinscription annuelle d’un étudiant dans une classe, sans doublon par année et sans écraser les affectations historiques.
 - M09 P1 (F-M09-01 / CU-35) : tableau de bord étudiant affichant le matricule et ses inscriptions.
 
 Les détails techniques et les résultats de validation sont consignés dans `docs/development/CHANGELOG-TECHNIQUE.md`.

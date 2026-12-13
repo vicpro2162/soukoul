@@ -13,6 +13,8 @@ use App\Models\Formation;
 use App\Models\Room;
 use App\Models\SchoolClass;
 use App\Models\Semester;
+use App\Models\Student;
+use App\Models\StudentEnrollment;
 use App\Models\TeachingUnit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -31,6 +33,35 @@ class AcademicStructureController extends Controller
             'teachingUnits' => TeachingUnit::with(['schoolClass.formation', 'subjects'])
                 ->orderBy('name')
                 ->get(),
+            'students' => Student::query()
+                ->with('user:id,name')
+                ->orderBy('student_number')
+                ->get(['id', 'user_id', 'student_number'])
+                ->map(fn (Student $student): array => [
+                    'id' => $student->id,
+                    'student_number' => $student->student_number,
+                    'name' => $student->user->name,
+                ])
+                ->all(),
+            'enrollments' => StudentEnrollment::query()
+                ->with([
+                    'student:id,user_id,student_number',
+                    'student.user:id,name',
+                    'schoolClass:id,formation_id,level',
+                    'schoolClass.formation:id,name',
+                    'academicYear:id,label',
+                ])
+                ->orderByDesc('enrolled_at')
+                ->get()
+                ->map(fn (StudentEnrollment $enrollment): array => [
+                    'id' => $enrollment->id,
+                    'student_number' => $enrollment->student->student_number,
+                    'student_name' => $enrollment->student->user->name,
+                    'class_name' => $enrollment->schoolClass->formation->name.' — '.$enrollment->schoolClass->level,
+                    'academic_year' => $enrollment->academicYear->label,
+                    'enrolled_at' => $enrollment->enrolled_at->format('d/m/Y'),
+                ])
+                ->all(),
             'success' => session('success'),
         ]);
     }

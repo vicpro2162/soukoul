@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Director\AcademicStructureController;
 use App\Http\Controllers\ProfileController;
 use App\Support\RedirectByRole;
 use Illuminate\Foundation\Application;
@@ -34,6 +35,29 @@ Route::middleware('auth')->group(function () {
     Route::get('/directeur/dashboard', fn () => Inertia::render('Dashboard/Directeur'))
         ->middleware('role:directeur-academique')
         ->name('directeur.dashboard');
+
+    Route::middleware('role:directeur-academique')
+        ->prefix('directeur/structure-pedagogique')
+        ->name('academic-structure.')
+        ->group(function () {
+            Route::get('/', [AcademicStructureController::class, 'index'])->name('index');
+
+            Route::post('/annees', [AcademicStructureController::class, 'storeAcademicYear'])->name('years.store');
+            Route::put('/annees/{academicYear}', [AcademicStructureController::class, 'updateAcademicYear'])->name('years.update');
+            Route::delete('/annees/{academicYear}', [AcademicStructureController::class, 'destroyAcademicYear'])->name('years.destroy');
+
+            Route::post('/semestres', [AcademicStructureController::class, 'storeSemester'])->name('semesters.store');
+            Route::put('/semestres/{semester}', [AcademicStructureController::class, 'updateSemester'])->name('semesters.update');
+            Route::delete('/semestres/{semester}', [AcademicStructureController::class, 'destroySemester'])->name('semesters.destroy');
+
+            Route::post('/formations', [AcademicStructureController::class, 'storeFormation'])->name('formations.store');
+            Route::put('/formations/{formation}', [AcademicStructureController::class, 'updateFormation'])->name('formations.update');
+            Route::delete('/formations/{formation}', [AcademicStructureController::class, 'destroyFormation'])->name('formations.destroy');
+
+            Route::post('/classes', [AcademicStructureController::class, 'storeSchoolClass'])->name('classes.store');
+            Route::put('/classes/{schoolClass}', [AcademicStructureController::class, 'updateSchoolClass'])->name('classes.update');
+            Route::delete('/classes/{schoolClass}', [AcademicStructureController::class, 'destroySchoolClass'])->name('classes.destroy');
+        });
 
     Route::get('/professeur/dashboard', fn () => Inertia::render('Dashboard/Professeur'))
         ->middleware('role:professeur')

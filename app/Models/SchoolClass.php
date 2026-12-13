@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class SchoolClass extends Model
+{
+    protected $table = 'classes';
+
+    protected $fillable = [
+        'formation_id',
+        'level',
+        'is_published',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'is_published' => 'boolean',
+        ];
+    }
+
+    public function formation(): BelongsTo
+    {
+        return $this->belongsTo(Formation::class);
+    }
+}

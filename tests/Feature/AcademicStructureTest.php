@@ -1,0 +1,208 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\AcademicYear;
+use App\Models\Formation;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Spatie\Permission\Models\Role;
+use Tests\TestCase;
+
+class AcademicStructureTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_only_academic_directors_can_view_the_structure_manager(): void
+    {
+        $this->get(route('academic-structure.index'))
+            ->assertRedirect(route('login'));
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('academic-structure.index'))
+            ->assertForbidden();
+
+        $director = $this->academicDirector();
+
+        $this->actingAs($director)
+            ->get(route('academic-structure.index'))
+            ->assertOk();
+    }
+
+    public function test_director_can_manage_years_semesters_formations_and_classes(): void
+    {
+        $this->actingAs($this->academicDirector());
+
+        $this->post(route('academic-structure.years.store'), [
+            'label' => '2026-2027',
+            'start_date' => '2026-09-01',
+            'end_date' => '2027-06-30',
+        ])->assertRedirect(route('academic-structure.index'));
+
+        $academicYear = AcademicYear::firstOrFail();
+
+        $this->post(route('academic-structure.semesters.store'), [
+            'academic_year_id' => $academicYear->id,
+            'number' => 1,
+            'start_date' => '2026-09-01',
+            'end_date' => '2027-01-31',
+        ])->assertRedirect(route('academic-structure.index'));
+
+        $this->post(route('academic-structure.formations.store'), [
+            'name' => 'Informatique',
+            'is_published' => true,
+        ])->assertRedirect(route('academic-structure.index'));
+
+        $formation = Formation::firstOrFail();
+
+        $this->post(route('academic-structure.classes.store'), [
+            'formation_id' => $formation->id,
+            'level' => 'Licence 1',
+            'is_published' => true,
+        ])->assertRedirect(route('academic-structure.index'));
+
+        $this->assertDatabaseHas('semesters', [
+            'academic_year_id' => $academicYear->id,
+            'number' => 1,
+        ]);
+        $this->assertDatabaseHas('classes', [
+            'formation_id' => $formation->id,
+            'level' => 'Licence 1',
+            'is_published' => true,
+        ]);
+    }
+
+    public function test_semester_number_and_dates_are_validated_against_its_academic_year(): void
+    {
+        $this->actingAs($this->academicDirector());
+        $academicYear = AcademicYear::create([
+            'label' => '2026-2027',
+            'start_date' => '2026-09-01',
+            'end_date' => '2027-06-30',
+        ]);
+
+        $payload = [
+            'academic_year_id' => $academicYear->id,
+            'number' => 1,
+            'start_date' => '2026-09-01',
+            'end_date' => '2027-01-31',
+        ];
+
+        $this->post(route('academic-structure.semesters.store'), $payload)
+            ->assertSessionHasNoErrors();
+
+        $this->from(route('academic-structure.index'))
+            ->post(route('academic-structure.semesters.store'), $payload)
+            ->assertSessionHasErrors('number');
+
+        $this->from(route('academic-structure.index'))
+            ->post(route('academic-structure.semesters.store'), [
+                ...$payload,
+                'number' => 2,
+                'start_date' => '2027-07-01',
+                'end_date' => '2027-07-15',
+            ])
+            ->assertSessionHasErrors('start_date');
+    }
+
+    public function test_formations_and_classes_can_be_saved_as_unpublished(): void
+    {
+        $this->actingAs($this->academicDirector())
+            ->post(route('academic-structure.formations.store'), [
+                'name' => 'Comptabilité',
+                'is_published' => false,
+            ])
+            ->assertSessionHasNoErrors();
+
+        $formation = Formation::firstOrFail();
+
+        $this->post(route('academic-structure.classes.store'), [
+            'formation_id' => $formation->id,
+            'level' => 'Licence 1',
+            'is_published' => false,
+        ])->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('formations', [
+            'id' => $formation->id,
+            'is_published' => false,
+        ]);
+        $this->assertDatabaseHas('classes', [
+            'formation_id' => $formation->id,
+            'level' => 'Licence 1',
+            'is_published' => false,
+        ]);
+    }
+
+    public function test_catalog_items_can_be_updated_and_parents_with_children_cannot_be_deleted(): void
+    {
+        $this->actingAs($this->academicDirector());
+        $academicYear = AcademicYear::create([
+            'label' => '2026-2027',
+            'start_date' => '2026-09-01',
+            'end_date' => '2027-06-30',
+        ]);
+        $formation = Formation::create([
+            'name' => 'Informatique',
+            'is_published' => false,
+        ]);
+        $semester = $academicYear->semesters()->create([
+            'number' => 1,
+            'start_date' => '2026-09-01',
+            'end_date' => '2027-01-31',
+        ]);
+        $schoolClass = $formation->classes()->create([
+            'level' => 'Licence 1',
+            'is_published' => false,
+        ]);
+
+        $this->put(route('academic-structure.years.update', $academicYear), [
+            'label' => '2026-2027',
+            'start_date' => '2026-08-15',
+            'end_date' => '2027-06-30',
+        ])->assertRedirect(route('academic-structure.index'));
+
+        $this->put(route('academic-structure.formations.update', $formation), [
+            'name' => 'Informatique',
+            'is_published' => true,
+        ])->assertRedirect(route('academic-structure.index'));
+
+        $this->put(route('academic-structure.classes.update', $schoolClass), [
+            'formation_id' => $formation->id,
+            'level' => 'Licence 1',
+            'is_published' => true,
+        ])->assertRedirect(route('academic-structure.index'));
+
+        $this->from(route('academic-structure.index'))
+            ->delete(route('academic-structure.years.destroy', $academicYear))
+            ->assertSessionHasErrors('catalog');
+        $this->from(route('academic-structure.index'))
+            ->delete(route('academic-structure.formations.destroy', $formation))
+            ->assertSessionHasErrors('catalog');
+
+        $this->delete(route('academic-structure.classes.destroy', $schoolClass))
+            ->assertRedirect(route('academic-structure.index'));
+        $this->delete(route('academic-structure.semesters.destroy', $semester))
+            ->assertRedirect(route('academic-structure.index'));
+        $this->delete(route('academic-structure.formations.destroy', $formation))
+            ->assertRedirect(route('academic-structure.index'));
+        $this->delete(route('academic-structure.years.destroy', $academicYear))
+            ->assertRedirect(route('academic-structure.index'));
+
+        $this->assertDatabaseCount('classes', 0);
+        $this->assertDatabaseCount('semesters', 0);
+        $this->assertDatabaseCount('formations', 0);
+        $this->assertDatabaseCount('academic_years', 0);
+    }
+
+    private function academicDirector(): User
+    {
+        $role = Role::create([
+            'name' => 'directeur-academique',
+            'guard_name' => 'web',
+        ]);
+        $director = User::factory()->create();
+        $director->assignRole($role);
+
+        return $director;
+    }
+}

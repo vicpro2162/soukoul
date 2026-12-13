@@ -1,5 +1,60 @@
 # Changelog technique — ESAG-NDE
 
+## Intervention : Tableau de bord étudiant M09 P1
+
+- Date : 2026-12-13
+- Version : non publiée
+- Module : M09 — Espace étudiant
+- Exigences concernées : F-M09-01; CU-35.
+- Statut : implémenté et testé.
+- Branche Git : `develop`
+- Commit associé : à associer après validation.
+- Tag associé : aucun.
+
+### 1. Travail effectué
+
+- Le tableau de bord affiche le matricule et l’adresse du compte étudiant connecté, ainsi que ses inscriptions, leur formation, niveau, année académique et date.
+- Les inscriptions sont chargées depuis la fiche liée au compte authentifié; aucun identifiant fourni par le navigateur ne sert à choisir l’étudiant.
+- Un état explicatif s’affiche si le compte a le rôle étudiant mais qu’aucune fiche étudiant n’y est associée.
+- Les notes, emplois du temps, soldes et annonces ne sont pas inclus, car leurs données métier ne sont pas encore implémentées.
+
+### 2. Fichiers créés
+
+- `app/Http/Controllers/Student/StudentDashboardController.php` — charge la fiche et les inscriptions du compte étudiant courant.
+- `tests/Feature/StudentDashboardTest.php` — vérifie l’isolation des données par compte et l’état sans fiche.
+
+### 3. Fichiers modifiés
+
+- `routes/web.php` — relie la route protégée du dashboard au contrôleur étudiant.
+- `resources/js/Pages/Dashboard/Etudiant.jsx` — affiche l’identité étudiante et les inscriptions.
+- `docs/development/ARCHITECTURE.md` — décrit le flux et les données affichées.
+- `docs/development/ROADMAP.md` — marque CU-35/F-M09-01 terminé sans déclarer M09 complet.
+- `CHANGELOG.md` — résume l’évolution fonctionnelle.
+- `docs/development/CHANGELOG-TECHNIQUE.md` — consigne l’intervention et ses validations.
+
+### 4. Fichiers supprimés
+
+- Aucun.
+
+### 5. Base de données
+
+- Aucune migration; les tables `students`, `student_enrollments`, `academic_years`, `classes` et `formations` existantes sont lues en lecture seule.
+
+### 6. Tests
+
+- `php artisan test --compact tests/Feature/StudentDashboardTest.php tests/Feature/Authorization/RoleAccessTest.php` — réussi, 5 tests et 39 assertions.
+- `npm run build` — réussi.
+- Pint et `git diff --check` — réussis.
+
+### 7. Sécurité
+
+- L’accès reste limité au rôle `etudiant`; la fiche est obtenue via le compte authentifié. Les tests vérifient qu’un étudiant ne reçoit pas les inscriptions d’un autre.
+
+### 8. État final
+
+- Le dashboard affiche les données d’inscription existantes et gère explicitement l’absence de fiche.
+- Les notes, moyennes, décisions, emploi du temps, solde et annonces restent à développer dans leurs modules respectifs.
+
 ## Intervention : Correction du rendu du courriel de statut d’admission
 
 - Date : 2026-12-13

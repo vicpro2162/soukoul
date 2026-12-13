@@ -1,11 +1,12 @@
 <?php
 
-use App\Http\Controllers\Director\AcademicStructureController;
 use App\Http\Controllers\Admissions\AdmissionTrackingController;
 use App\Http\Controllers\Admissions\PublicAdmissionController;
+use App\Http\Controllers\Director\AcademicStructureController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Secretariat\AdmissionApplicationController;
 use App\Http\Controllers\Student\FirstLoginController;
+use App\Http\Controllers\Student\StudentDashboardController;
 use App\Support\RedirectByRole;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -94,7 +95,7 @@ Route::middleware(['auth', 'student.credentials.completed'])->group(function () 
         ->middleware('role:professeur')
         ->name('professeur.dashboard');
 
-    Route::get('/etudiant/dashboard', fn () => Inertia::render('Dashboard/Etudiant'))
+    Route::get('/etudiant/dashboard', StudentDashboardController::class)
         ->middleware('role:etudiant')
         ->name('etudiant.dashboard');
 

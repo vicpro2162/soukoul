@@ -10,6 +10,7 @@ Cette feuille de route reflète l’état vérifié au 2026-12-13. Les modules m
 - [x] Consigner le parcours candidat → suivi par code → acceptation → compte étudiant et première connexion.
 - [x] M05 P1 : préinscription publique avec vérification d’e-mail, code de suivi, examen par le secrétariat, dépôt privé de pièces, conversion en étudiant et première connexion obligatoire.
 - [x] Livrer le socle M06 CU-22 et CU-23 : années/semestres et catalogue formations/classes.
+- [x] M09 P1 F-M09-01 / CU-35 : tableau de bord étudiant avec matricule et inscriptions liées au compte connecté.
 - [ ] M06 P1 : UE, matières et affectations d’étudiants/professeurs.
 - [ ] Valider la matrice rôle/permission, les rôles multiples et la correspondance éditeur/communication.
 
@@ -18,7 +19,7 @@ Cette feuille de route reflète l’état vérifié au 2026-12-13. Les modules m
 - [ ] M03–M04 : site public institutionnel et gestion de contenu.
 - [ ] M05 : messagerie du dossier, programmation des tests/entretiens d’admission et harmonisation du cahier avec le parcours sans compte candidat.
 - [ ] M06 : salles, tableau de bord académique et fonctions avancées de structure pédagogique.
-- [ ] M07–M09 : emplois du temps, espaces professeur et étudiant, notes et consultations.
+- [ ] M07–M09 : emplois du temps, fonctions restantes des espaces professeur et étudiant, notes et consultations.
 - [ ] M10–M12 : finances, vie scolaire, annonces et communication.
 - [ ] Ajouter à chaque module ses politiques d’accès aux ressources, validations, tests de parcours et journaux d’audit requis.
 

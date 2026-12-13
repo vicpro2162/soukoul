@@ -11,7 +11,7 @@ L’application suit la structure conventionnelle Laravel :
 - `app/Support/RedirectByRole.php` choisit le tableau de bord correspondant; sans rôle, la destination est l’accueil public.
 - `app/Models/AcademicYear.php`, `Semester.php`, `Formation.php` et `SchoolClass.php` modélisent le premier catalogue pédagogique.
 - `app/Http/Controllers/Director/AcademicStructureController.php` et les routes `academic-structure.*` donnent à la direction académique les opérations de gestion du catalogue.
-- `app/Http/Controllers/Admissions` gère les préinscriptions publiques et le suivi par code; `app/Http/Controllers/Secretariat` gère l’examen et l’inscription; `app/Http/Controllers/Student` gère la première connexion.
+- `app/Http/Controllers/Admissions` gère les préinscriptions publiques et le suivi par code; `app/Http/Controllers/Secretariat` gère l’examen et l’inscription; `app/Http/Controllers/Student` gère la première connexion et le tableau de bord étudiant.
 - `app/Services/Admissions` contient le workflow partagé, le stockage privé des pièces, la génération des codes et la conversion en compte étudiant.
 - Les pages Inertia sont regroupées par parcours dans `resources/js/Pages/Admissions`, `Secretariat/Admissions` et `Etudiant`; les vues d’e-mails sont dans `resources/views/emails`.
 - Les migrations sous `database/migrations` définissent le socle Laravel, les tables Spatie et le début du domaine pédagogique.
@@ -27,6 +27,14 @@ Le dépôt ne possède pas encore de routes API ni de politiques d’accès aux 
 - Les classes/niveaux sont liés à une formation, sans année portée par la classe, et possèdent un état publié/brouillon.
 - La gestion se fait dans `Dashboard/StructurePedagogique`, réservée au rôle directeur académique.
 - Les salles, UE, matières, affectations, inscriptions et données d’admission ne sont pas incluses dans cette tranche.
+
+## Espace étudiant M09 — tableau de bord P1
+
+- La route `etudiant.dashboard` est réservée au rôle étudiant et rend la page `Dashboard/Etudiant`.
+- `StudentDashboardController` récupère la fiche étudiant à partir du compte authentifié, puis ses inscriptions liées, triées par date.
+- Le tableau affiche le matricule, l’adresse du compte, la formation, le niveau, l’année académique et la date d’inscription.
+- Les données d’un autre compte ne sont pas consultées; un compte étudiant sans fiche associée reçoit un état explicatif.
+- Les notes, l’emploi du temps, le solde, les annonces et les autres éléments M09 ne sont pas fournis par les modules actuels.
 
 ## Admissions M05 — socle P1 implémenté
 

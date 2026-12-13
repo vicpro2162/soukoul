@@ -8,7 +8,7 @@
 - Exigences concernées : F-M09-01; CU-35.
 - Statut : implémenté et testé.
 - Branche Git : `develop`
-- Commit associé : à associer après validation.
+- Commit associé : `e86f2a1` (`feat(student): implement student dashboard`).
 - Tag associé : aucun.
 
 ### 1. Travail effectué

@@ -8,7 +8,7 @@
 - Exigences concernées : parcours P1 demandé; divergence assumée avec F-M05-01/CU-15 et RG-03/D-01 du cahier, qui prévoient un compte candidat préalable. Les autres références détaillées sont à rapprocher du cahier complet.
 - Statut : implémenté et testé; validation finale réussie.
 - Branche Git : `develop`
-- Commit associé : `65e555c` (`feat(admissions): implement pre-registration workflow`); correction MySQL à enregistrer.
+- Commit associé : `65e555c` (`feat(admissions): implement pre-registration workflow`) et `7407b9e` (`fix(admissions): shorten history index for MySQL`).
 - Tag associé : aucun.
 
 ### 1. Travail effectué

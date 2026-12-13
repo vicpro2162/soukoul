@@ -28,6 +28,10 @@ class RoleAndUserSeeder extends Seeder
             Role::firstOrCreate(['name' => $role]);
         }
 
+        if (app()->isProduction()) {
+            return;
+        }
+
         // Comptes de démonstration
         $users = [
             ['name' => 'Super Admin', 'email' => 'admin@esagnde.test', 'password' => 'password', 'role' => 'super-administrateur'],

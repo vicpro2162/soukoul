@@ -35,7 +35,7 @@
   - Chaque année possède au plus deux semestres numérotés 1 et 2, chacun avec ses dates, incluses dans celles de l’année.
   - Une formation possède un nom et un état de publication.
   - Une classe/niveau possède un libellé, appartient à une formation et possède un état de publication. Elle n’est pas liée directement à une année; l’année est sélectionnée séparément pour les candidatures/inscriptions.
-- Périmètre initial limité aux années/semestres et au catalogue formations/classes. Les salles, UE, matières et affectations sont maintenant couvertes par DT-009 à DT-012; le tableau de bord académique reste à réaliser.
+- Périmètre initial limité aux années/semestres et au catalogue formations/classes. Les salles, UE, matières, affectations et tableau de bord sont maintenant couverts par DT-009 à DT-013.
 
 ## DT-005 — Suivi et traitement des préinscriptions
 
@@ -131,6 +131,16 @@
   - Un professeur peut recevoir plusieurs matières.
   - Seuls les comptes actifs ayant le rôle `professeur`, directement ou par héritage d’un groupe, peuvent être affectés.
   - L’affectation pointe vers la matière; la classe est déterminée par l’UE à laquelle la matière appartient. Aucun historique de changements n’est stocké dans cette tranche.
+
+## DT-013 — Indicateurs du tableau de bord directeur M06 CU-27
+
+- Date : 2026-12-13
+- Statut : appliqué après confirmation de l’utilisateur.
+- Décision :
+  - Le tableau affiche l’effectif inscrit par année académique et sa répartition par classe, ainsi que le nombre global de formations, classes et professeurs actifs.
+  - Il affiche également le nombre global de matières affectées et non affectées à un professeur.
+  - L’utilisateur sélectionne explicitement l’année; aucune année active ou valeur par défaut n’est déduite.
+  - Les indicateurs de structure et d’affectation sont globaux, car le catalogue des classes, matières et affectations n’est pas lié à une année académique dans le modèle actuel.
 
 ## Points différés
 

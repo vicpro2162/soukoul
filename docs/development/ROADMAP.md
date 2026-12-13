@@ -23,13 +23,14 @@ Cette feuille de route reflète l’état vérifié au 2026-12-13. Les modules m
 - [ ] M02 P2 CU-05 / F-M02-06 : consultation du journal d’audit.
 - [ ] M03–M04 : site public institutionnel et gestion de contenu.
 - [ ] M05 : messagerie du dossier, programmation des tests/entretiens d’admission et harmonisation du cahier avec le parcours sans compte candidat.
-- [ ] M06 : tableau de bord académique et fonctions avancées de structure pédagogique.
+- [ ] M06 : fonctions avancées de structure pédagogique.
 - [ ] M07–M09 : emplois du temps, fonctions restantes des espaces professeur et étudiant, notes et consultations.
 - [ ] M10–M12 : finances, vie scolaire, annonces et communication.
 - [ ] Ajouter à chaque module ses politiques d’accès aux ressources, validations, tests de parcours et journaux d’audit requis.
 
 ## P3 — Qualité et exploitation
 
+- [x] M06 P3 CU-27 / F-M06-07 : tableau de bord du directeur avec effectifs annuels, répartition par classe et indicateurs de structure.
 - [ ] Vérifier MFA, audit des opérations sensibles, confidentialité et protection des fichiers.
 - [ ] Valider WCAG 2.1 AA, sécurité de déploiement, sauvegardes/restauration, performance et disponibilité.
 - [ ] Développer les scénarios d’intégration de bout en bout du cahier des charges.

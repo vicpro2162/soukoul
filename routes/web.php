@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\Admissions\AdmissionTrackingController;
 use App\Http\Controllers\Admissions\PublicAdmissionController;
 use App\Http\Controllers\Director\AcademicStructureController;
+use App\Http\Controllers\Director\DirectorDashboardController;
 use App\Http\Controllers\Director\StudentEnrollmentController;
 use App\Http\Controllers\Director\SubjectController;
 use App\Http\Controllers\Director\TeachingAssignmentController;
@@ -110,7 +111,7 @@ Route::middleware(['auth', 'active.user', 'student.credentials.completed'])->gro
             Route::delete('/{accessGroup}', 'destroy')->name('destroy');
         });
 
-    Route::get('/directeur/dashboard', fn () => Inertia::render('Dashboard/Directeur'))
+    Route::get('/directeur/dashboard', DirectorDashboardController::class)
         ->middleware('role:directeur-academique')
         ->name('directeur.dashboard');
 

@@ -792,4 +792,46 @@ Fonctionnel et vérifié : un étudiant peut être inscrit dans une classe pour 
 
 Fonctionnel et vérifié : les matières d’une classe peuvent être affectées à un professeur actif, puis réaffectées ou désaffectées par la direction.
 
-À faire ensuite : CU-27, tableau de bord du directeur. Aucun tag ni push n’a été effectué pour cette intervention.
+À faire ensuite : fonctions avancées de structure pédagogique M06, puis les modules M07–M12. Aucun tag ni push n’a été effectué pour cette intervention.
+
+## Intervention : Tableau de bord du directeur M06 CU-27
+
+- Date : 2026-12-13
+- Version : non publiée
+- Module : M06 — Structure pédagogique
+- Exigence concernée : F-M06-07 / CU-27.
+- Statut : implémenté et validé par la suite automatisée locale.
+- Branche Git : `develop`
+- Tag associé : aucun.
+
+### 1. Travail effectué
+
+- Remplacement de la page d’accueil statique du directeur par un tableau de bord pédagogique.
+- Ajout du sélecteur d’année académique; l’effectif et sa répartition sont filtrés selon l’année explicitement choisie.
+- Affichage des formations, classes, professeurs actifs (rôle direct ou hérité) et matières affectées/non affectées.
+- Protection du paramètre d’année par validation serveur et maintien de l’accès réservé au rôle directeur.
+
+### 2. Fichiers créés
+
+- `app/Http/Controllers/Director/DirectorDashboardController.php` — validation du filtre et calcul des indicateurs.
+- `tests/Feature/Director/DirectorDashboardControllerTest.php` — résultats filtrés, état initial, année invalide et contrôle du rôle.
+
+### 3. Fichiers modifiés
+
+- `app/Models/SchoolClass.php` — relation aux inscriptions annuelles pour agréger les effectifs sans charger les inscriptions.
+- `routes/web.php` — raccordement du dashboard au contrôleur dédié, en conservant le middleware de rôle.
+- `resources/js/Pages/Dashboard/Directeur.jsx` — sélecteur d’année, indicateurs, tableau de répartition et lien vers la structure pédagogique.
+- `docs/development/ARCHITECTURE.md`, `DECISIONS-TECHNIQUES.md`, `ROADMAP.md`, `CHANGELOG.md` — architecture, choix utilisateur et avancement.
+
+### 4. Tests et vérifications
+
+- `php artisan test --compact tests/Feature/Director/DirectorDashboardControllerTest.php` — réussi : 4 tests, 59 assertions.
+- `php artisan test --compact` — réussi : 88 tests, 651 assertions.
+- `npm run build` — réussi avec Vite 8.4.2.
+- `vendor/bin/pint --dirty --format agent` — réussi.
+- `php artisan route:list --name=directeur.dashboard --no-ansi` — route dédiée confirmée.
+- `git diff --check` — réussi.
+
+### 5. État final
+
+Fonctionnel et vérifié : les effectifs sont filtrés par année sélectionnée et les indicateurs transversaux respectent les rôles directs/hérités et l’état actif. Aucune migration n’est nécessaire pour cette tranche; la base MySQL persistante n’a pas été modifiée.

@@ -11,6 +11,7 @@ L’application suit la structure conventionnelle Laravel :
 - `app/Support/RedirectByRole.php` choisit le tableau de bord correspondant; sans rôle, la destination est l’accueil public.
 - `app/Models/AcademicYear.php`, `Semester.php`, `Formation.php`, `SchoolClass.php`, `Room.php`, `TeachingUnit.php` et `Subject.php` modélisent le catalogue pédagogique.
 - `app/Http/Controllers/Director/AcademicStructureController.php` et les routes `academic-structure.*` donnent à la direction académique les opérations de gestion du catalogue.
+- `app/Http/Controllers/Director/DirectorDashboardController.php` alimente le tableau de bord de direction avec les indicateurs M06 et la répartition des inscriptions pour l’année sélectionnée.
 - `app/Http/Controllers/Admissions` gère les préinscriptions publiques et le suivi par code; `app/Http/Controllers/Secretariat` gère l’examen et l’inscription; `app/Http/Controllers/Student` gère la première connexion et le tableau de bord étudiant.
 - `app/Http/Controllers/Admin/RolePermissionController.php` et `resources/js/Pages/Admin/Roles/Index.jsx` administrent les rôles et les permissions, sous les contrôles super-administrateur et permission `roles.manage`.
 - `app/Http/Controllers/Admin/UserManagementController.php` et `AccessGroupController.php` administrent les comptes et les groupes d’accès; les routes exigent le rôle super-administrateur ainsi que `users.manage` ou `groups.manage`.
@@ -52,6 +53,7 @@ Les dashboards restent contrôlés par rôle. Les actions implémentées de gest
 - `StudentEnrollment` associe un étudiant à une classe et à une année académique; la contrainte unique étudiant/année permet une nouvelle inscription lors d’une année ultérieure, sans modifier l’affectation historique.
 - La direction peut ajouter une inscription annuelle, mais pas la déplacer ou la supprimer depuis cette interface. La conversion d’admission conserve son inscription initiale.
 - La gestion se fait dans `Dashboard/StructurePedagogique`, réservée au rôle directeur académique.
+- Le tableau de bord directeur (`Dashboard/Directeur`) affiche les effectifs par année sélectionnée, les classes, formations, professeurs actifs et l’état global des affectations de matières. Une année doit être choisie explicitement; les indicateurs de structure non liés à une année restent globaux.
 - Les opérations financières et les autres éléments M06/M08 restent à réaliser.
 
 ## Espace étudiant M09 — tableau de bord P1

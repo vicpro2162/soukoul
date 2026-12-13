@@ -8,7 +8,7 @@
 - Exigences concernées : parcours P1 demandé; divergence assumée avec F-M05-01/CU-15 et RG-03/D-01 du cahier, qui prévoient un compte candidat préalable. Les autres références détaillées sont à rapprocher du cahier complet.
 - Statut : implémenté et testé; validation finale réussie.
 - Branche Git : `develop`
-- Commit associé : en attente de création du commit local
+- Commit associé : `65e555c` (`feat(admissions): implement pre-registration workflow`)
 - Tag associé : aucun.
 
 ### 1. Travail effectué
@@ -129,7 +129,7 @@ Aucun fichier du projet n’a été supprimé. Les fichiers temporaires génér�
 
 Fonctionnel et couvert par les tests ciblés : dépôt, confirmation e-mail, suivi par code, traitement du secrétariat, dépôt privé des pièces demandées, inscription après acceptation et première connexion étudiant.
 
-Restant : valider le parcours sans compte candidat dans le cahier; réaliser les entretiens/tests de sélection et la messagerie de dossier; valider la matrice complète rôles/permissions; vérifier la configuration e-mail de déploiement. Le commit local reste à créer; aucun tag ni push n’est effectué.
+Restant : valider le parcours sans compte candidat dans le cahier; réaliser les entretiens/tests de sélection et la messagerie de dossier; valider la matrice complète rôles/permissions; vérifier la configuration e-mail de déploiement. Le commit local est créé; aucun tag ni push n’est effectué.
 
 ## Intervention : Stabilisation P1 des accès et des comptes de démonstration
 

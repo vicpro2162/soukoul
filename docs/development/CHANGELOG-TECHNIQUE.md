@@ -67,3 +67,85 @@ Aucun.
 Fonctionnel et vérifié : redirection des utilisateurs sans rôle vers l’accueil, contrôles d’accès de la route étudiant couverts par tests, protection du seeder de démonstration en production.
 
 À faire : arbitrer les rôles multiples, les permissions et la correspondance « éditeur/communication »; préciser les règles restantes du code de suivi et des comptes étudiants; implémenter ensuite M05 avec ses migrations, notifications, suivi de statut, validation de candidature et changement obligatoire du mot de passe.
+
+## Intervention : Socle minimal de structure pédagogique
+
+- Date : 2026-12-13
+- Version : non publiée
+- Module : M06 — Structure pédagogique
+- Exigences concernées : F-M06-01 et F-M06-02; CU-22 et CU-23. Périmètre réduit aux années/semestres et au catalogue formations/classes; les salles par défaut de CU-23 sont reportées.
+- Statut : socle CRUD implémenté et testé; le module M06 complet reste en cours.
+- Branche Git : `develop`
+- Commit associé : `96117eb` (`feat(academic-structure): manage academic catalog`)
+- Tag associé : aucun.
+
+### 1. Travail effectué
+
+- Ajout du CRUD réservé au directeur académique pour les années académiques, leurs semestres, les formations et les classes/niveaux.
+- Les semestres sont numérotés 1 ou 2, uniques par année et leurs dates doivent se trouver dans la période de l’année.
+- Les formations et classes peuvent être enregistrées en brouillon ou publiées. Un niveau de classe appartient à une formation; la classe n’est pas liée à une année, conformément au modèle du cahier.
+- La suppression d’une année avec semestres ou d’une formation avec classes est refusée avec un message explicite.
+- Mise à jour des décisions M05 pour consigner le choix du parcours sans compte candidat préalable. Ce parcours diffère de F-M05-01/CU-15 et de RG-03/D-01 du cahier; la source fonctionnelle doit être révisée/validée avant M05.
+
+### 2. Fichiers créés
+
+- `app/Models/AcademicYear.php` — modèle d’année académique et relation avec les semestres.
+- `app/Models/Semester.php` — modèle de semestre et relation avec l’année.
+- `app/Models/Formation.php` — modèle de formation et relation avec les classes.
+- `app/Models/SchoolClass.php` — modèle de classe/niveau associé à une formation.
+- `app/Http/Controllers/Director/AcademicStructureController.php` — lecture et opérations CRUD du catalogue.
+- `app/Http/Requests/AcademicYearRequest.php` — validation des années et conservation de la période des semestres existants.
+- `app/Http/Requests/SemesterRequest.php` — validation du numéro, des dates et de l’année parente.
+- `app/Http/Requests/FormationRequest.php` — validation du nom et de l’état de publication.
+- `app/Http/Requests/SchoolClassRequest.php` — validation de la formation, du niveau et de l’état de publication.
+- `database/migrations/2026_12_13_072145_create_academic_years_table.php` — table `academic_years`.
+- `database/migrations/2026_12_13_072147_create_semesters_table.php` — table `semesters`, FK restrictive et unicité année/numéro.
+- `database/migrations/2026_12_13_072150_create_formations_table.php` — table `formations`.
+- `database/migrations/2026_12_13_072151_create_school_classes_table.php` — table `classes`, FK restrictive et unicité formation/niveau.
+- `resources/js/Pages/Dashboard/StructurePedagogique.jsx` — formulaires et listes de gestion du catalogue.
+- `tests/Feature/AcademicStructureTest.php` — tests d’autorisation, CRUD, publication et contraintes.
+
+### 3. Fichiers modifiés
+
+- `routes/web.php` — routes nommées CRUD protégées par `auth` et le rôle `directeur-academique`.
+- `resources/js/Pages/Dashboard/Directeur.jsx` — lien vers la gestion de la structure.
+- `docs/development/ARCHITECTURE.md` — architecture et schéma maintenant implémenté.
+- `docs/development/DECISIONS-TECHNIQUES.md` — choix du parcours M05 et structure minimale M06.
+- `docs/development/ROADMAP.md` — progression CU-22/CU-23 et fonctionnalités restantes.
+- `CHANGELOG.md` — résumé non publié du socle M06.
+
+### 4. Fichiers supprimés
+
+Aucun.
+
+### 5. Base de données
+
+- Migrations additives créées; aucune migration exécutée sur une base persistante.
+- `academic_years` : `label` unique, `start_date`, `end_date`.
+- `semesters` : `academic_year_id`, `number`, dates; contrainte unique `(academic_year_id, number)`.
+- `formations` : nom unique et booléen `is_published`.
+- `classes` : `formation_id`, `level`, booléen `is_published`; contrainte unique `(formation_id, level)`.
+- Les suppressions de parents référencés par les tables nouvellement créées sont restreintes.
+
+### 6. Tests
+
+- `php artisan test --compact tests/Feature/AcademicStructureTest.php` — réussi : 5 tests, 45 assertions.
+- `php artisan test` — réussi : 34 tests, 113 assertions.
+- `npm run build` — réussi avec Vite 8.4.2.
+- `vendor/bin/pint --format agent ...` — réussi sur les fichiers PHP M06 concernés.
+- `composer validate --no-check-publish` — réussi.
+- `php artisan route:list --name=academic-structure --no-ansi` — 13 routes CRUD/index confirmées.
+- `git diff --check` — réussi; Git a signalé uniquement la conversion CRLF/LF attendue pour `Directeur.jsx`.
+
+### 7. Sécurité
+
+- Routes et opérations accessibles au directeur académique; CSRF fourni par le groupe de routes web.
+- Validation serveur pour les dates, les clés étrangères, les doublons, les publications et les périodes semestre/année.
+- Contraintes FK et refus explicite d’effacer les années/formations qui possèdent encore des enfants.
+- Les pages M05 ne consomment pas encore ces catalogues; publication ne signifie pas que le parcours d’admission est disponible.
+
+### 8. État final
+
+Fonctionnel et vérifié : création, consultation, modification, publication et suppression contrôlée des années, semestres, formations et classes/niveaux par la direction académique.
+
+À faire : salles par défaut, UE, matières, affectations et tableau de bord complet M06; puis M05 avec code de suivi, examen, conversion et création du compte étudiant. Aucun tag n’a été créé et aucun push n’a été effectué.

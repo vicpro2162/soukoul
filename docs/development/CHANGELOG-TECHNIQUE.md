@@ -1,5 +1,57 @@
 # Changelog technique — ESAG-NDE
 
+## Intervention : Données de démonstration locales pour les admissions
+
+- Date : 2026-12-13
+- Version : non publiée
+- Module : M05 — Admissions et M06 — Structure pédagogique
+- Exigences concernées : vérification locale du formulaire, du suivi de candidature et de l’espace secrétariat.
+- Statut : implémenté et testé; données de démonstration ajoutées à la base locale.
+- Branche Git : `develop`
+- Commit associé : à associer après validation.
+- Tag associé : aucun.
+
+### 1. Travail effectué
+
+- Ajout d’un seeder local idempotent pour une année académique, une formation et un niveau publiés, ainsi qu’un dossier fictif déjà vérifié et soumis.
+- Le dossier de démonstration utilise un e-mail réservé au domaine `.test` et un code de suivi de démonstration; le code est stocké uniquement sous forme d’empreinte HMAC.
+- Le seeder quitte sans créer de catalogue ni de candidature en production. Les enregistrements existants ne sont pas écrasés.
+- Le seeder est appelé par `DatabaseSeeder`; exécution possible avec `php artisan db:seed --no-interaction`.
+
+### 2. Fichiers créés
+
+- `database/seeders/AdmissionDemoSeeder.php` — crée le catalogue publié et un dossier de préinscription testable par le candidat et le secrétariat.
+- `tests/Feature/AdmissionDemoSeederTest.php` — vérifie le suivi, l’accès au secrétariat, l’idempotence et l’absence de données en production.
+
+### 3. Fichiers modifiés
+
+- `database/seeders/DatabaseSeeder.php` — ajoute le seeder de démonstration après la création des rôles et comptes locaux.
+- `docs/development/CHANGELOG-TECHNIQUE.md` — consigne l’intervention et son périmètre.
+
+### 4. Fichiers supprimés
+
+- Aucun.
+
+### 5. Base de données
+
+- Aucune migration; les données sont créées dans les tables existantes `academic_years`, `formations`, `classes`, `admission_applications` et `admission_application_histories`.
+
+### 6. Tests
+
+- `php artisan test --compact tests/Feature/AdmissionDemoSeederTest.php` — réussi, 2 tests et 38 assertions.
+- `php artisan test --compact tests/Feature/AdmissionWorkflowTest.php` — réussi, 9 tests et 104 assertions.
+- Pint et `git diff --check` — réussis.
+
+### 7. Sécurité
+
+- Le seeder refuse de créer les données de démonstration en production.
+- Le code de suivi de démonstration est haché avec le service de suivi existant; seuls les noms et adresses fictifs `.test` sont utilisés.
+
+### 8. État final
+
+- Le catalogue local et un dossier vérifié sont disponibles pour tester le formulaire, le suivi public et l’examen par le secrétariat.
+- Les données de démonstration ne réalisent pas l’étape de confirmation e-mail réelle; le test de cette étape reste le dépôt d’une nouvelle candidature avec un service e-mail configuré.
+
 ## Intervention : Socle P1 de préinscription et d’admission
 
 - Date : 2026-12-13

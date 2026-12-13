@@ -54,6 +54,7 @@ Les dashboards restent contrôlés par rôle. Les actions implémentées de gest
 - La direction peut ajouter une inscription annuelle, mais pas la déplacer ou la supprimer depuis cette interface. La conversion d’admission conserve son inscription initiale.
 - La gestion se fait dans `Dashboard/StructurePedagogique`, réservée au rôle directeur académique.
 - Le tableau de bord directeur (`Dashboard/Directeur`) affiche les effectifs par année sélectionnée, les classes, formations, professeurs actifs et l’état global des affectations de matières. Une année doit être choisie explicitement; les indicateurs de structure non liés à une année restent globaux.
+- Le planning directeur (`Director/Timetable/Index`) crée et liste les séances hebdomadaires du semestre sélectionné. `TeachingSessionController` vérifie la cohérence classe/matière/professeur et les conflits de classe, professeur et salle; les routes exigent le rôle directeur académique et `timetable.manage`.
 - Les opérations financières et les autres éléments M06/M08 restent à réaliser.
 
 ## Espace étudiant M09 — tableau de bord P1

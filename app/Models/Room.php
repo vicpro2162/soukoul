@@ -17,4 +17,9 @@ class Room extends Model
     {
         return $this->hasMany(SchoolClass::class, 'default_room_id');
     }
+
+    public function teachingSessions(): HasMany
+    {
+        return $this->hasMany(TeachingSession::class);
+    }
 }

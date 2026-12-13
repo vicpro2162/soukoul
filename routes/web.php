@@ -11,6 +11,7 @@ use App\Http\Controllers\Director\DirectorDashboardController;
 use App\Http\Controllers\Director\StudentEnrollmentController;
 use App\Http\Controllers\Director\SubjectController;
 use App\Http\Controllers\Director\TeachingAssignmentController;
+use App\Http\Controllers\Director\TeachingSessionController;
 use App\Http\Controllers\Director\TeachingUnitController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Secretariat\AdmissionApplicationController;
@@ -154,6 +155,15 @@ Route::middleware(['auth', 'active.user', 'student.credentials.completed'])->gro
             Route::post('/affectations-enseignement', [TeachingAssignmentController::class, 'store'])->name('teaching-assignments.store');
             Route::put('/affectations-enseignement/{teachingAssignment}', [TeachingAssignmentController::class, 'update'])->name('teaching-assignments.update');
             Route::delete('/affectations-enseignement/{teachingAssignment}', [TeachingAssignmentController::class, 'destroy'])->name('teaching-assignments.destroy');
+        });
+
+    Route::middleware(['role:directeur-academique', 'permission:timetable.manage'])
+        ->prefix('directeur/emploi-du-temps')
+        ->name('timetable.')
+        ->controller(TeachingSessionController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/seances', 'store')->name('sessions.store');
         });
 
     Route::get('/professeur/dashboard', fn () => Inertia::render('Dashboard/Professeur'))

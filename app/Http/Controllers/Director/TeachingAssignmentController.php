@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\TeachingAssignmentRequest;
 use App\Models\TeachingAssignment;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class TeachingAssignmentController extends Controller
 {
@@ -20,14 +22,38 @@ class TeachingAssignmentController extends Controller
         TeachingAssignmentRequest $request,
         TeachingAssignment $teachingAssignment,
     ): RedirectResponse {
-        $teachingAssignment->update($request->validated());
+        DB::transaction(function () use ($request, $teachingAssignment): void {
+            $lockedAssignment = TeachingAssignment::query()
+                ->lockForUpdate()
+                ->findOrFail($teachingAssignment->getKey());
+
+            if ($lockedAssignment->teachingSessions()->exists()) {
+                throw ValidationException::withMessages([
+                    'catalog' => 'Supprimez ou replanifiez d’abord les séances liées à cette affectation.',
+                ]);
+            }
+
+            $lockedAssignment->update($request->validated());
+        });
 
         return to_route('academic-structure.index')->with('success', 'Affectation pédagogique mise à jour.');
     }
 
     public function destroy(TeachingAssignment $teachingAssignment): RedirectResponse
     {
-        $teachingAssignment->delete();
+        DB::transaction(function () use ($teachingAssignment): void {
+            $lockedAssignment = TeachingAssignment::query()
+                ->lockForUpdate()
+                ->findOrFail($teachingAssignment->getKey());
+
+            if ($lockedAssignment->teachingSessions()->exists()) {
+                throw ValidationException::withMessages([
+                    'catalog' => 'Supprimez ou replanifiez d’abord les séances liées à cette affectation.',
+                ]);
+            }
+
+            $lockedAssignment->delete();
+        });
 
         return to_route('academic-structure.index')->with('success', 'Affectation pédagogique supprimée.');
     }

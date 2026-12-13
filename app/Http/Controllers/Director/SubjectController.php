@@ -19,7 +19,18 @@ class SubjectController extends Controller
 
     public function update(SubjectRequest $request, Subject $subject): RedirectResponse
     {
-        $subject->update($request->validated());
+        $validated = $request->validated();
+
+        if (
+            (int) $validated['teaching_unit_id'] !== (int) $subject->teaching_unit_id
+            && $subject->teachingAssignment()->whereHas('teachingSessions')->exists()
+        ) {
+            throw ValidationException::withMessages([
+                'catalog' => 'Une matière avec des séances planifiées ne peut pas être déplacée vers une autre unité d’enseignement.',
+            ]);
+        }
+
+        $subject->update($validated);
 
         return to_route('academic-structure.index')->with('success', 'Matière mise à jour.');
     }

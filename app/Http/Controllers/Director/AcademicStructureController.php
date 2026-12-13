@@ -150,7 +150,23 @@ class AcademicStructureController extends Controller
 
     public function destroySemester(Semester $semester): RedirectResponse
     {
-        $semester->delete();
+        DB::transaction(function () use ($semester): void {
+            $lockedSemester = Semester::query()->lockForUpdate()->find($semester->getKey());
+
+            if (! $lockedSemester) {
+                throw ValidationException::withMessages([
+                    'catalog' => 'Ce semestre n’existe plus.',
+                ]);
+            }
+
+            if ($lockedSemester->teachingSessions()->exists()) {
+                throw ValidationException::withMessages([
+                    'catalog' => 'Supprimez d’abord les séances liées à ce semestre.',
+                ]);
+            }
+
+            $lockedSemester->delete();
+        });
 
         return to_route('academic-structure.index')->with('success', 'Semestre supprimé.');
     }
@@ -247,6 +263,12 @@ class AcademicStructureController extends Controller
             if ($lockedRoom->defaultClasses()->exists()) {
                 throw ValidationException::withMessages([
                     'catalog' => 'Cette salle est définie par défaut pour une ou plusieurs classes.',
+                ]);
+            }
+
+            if ($lockedRoom->teachingSessions()->exists()) {
+                throw ValidationException::withMessages([
+                    'catalog' => 'Cette salle est utilisée par une ou plusieurs séances.',
                 ]);
             }
 

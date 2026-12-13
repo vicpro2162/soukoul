@@ -24,7 +24,8 @@ Cette feuille de route reflète l’état vérifié au 2026-12-13. Les modules m
 - [ ] M03–M04 : site public institutionnel et gestion de contenu.
 - [ ] M05 : messagerie du dossier, programmation des tests/entretiens d’admission et harmonisation du cahier avec le parcours sans compte candidat.
 - [ ] M06 : fonctions avancées de structure pédagogique.
-- [ ] M07–M09 : emplois du temps, fonctions restantes des espaces professeur et étudiant, notes et consultations.
+- [x] M07 CU-28 : planification hebdomadaire des séances de cours, TD et TP par semestre.
+- [ ] M07–M09 : regroupement de classes et contrôle des conflits avancé, fonctions restantes des espaces professeur et étudiant, notes et consultations.
 - [ ] M10–M12 : finances, vie scolaire, annonces et communication.
 - [ ] Ajouter à chaque module ses politiques d’accès aux ressources, validations, tests de parcours et journaux d’audit requis.
 

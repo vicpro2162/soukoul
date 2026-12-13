@@ -142,6 +142,18 @@
   - L’utilisateur sélectionne explicitement l’année; aucune année active ou valeur par défaut n’est déduite.
   - Les indicateurs de structure et d’affectation sont globaux, car le catalogue des classes, matières et affectations n’est pas lié à une année académique dans le modèle actuel.
 
+## DT-014 — Planification hebdomadaire des séances M07 CU-28
+
+- Date : 2026-12-13
+- Statut : appliqué et couvert par les tests fonctionnels locaux.
+- Décision :
+  - Une séance est un créneau récurrent chaque semaine pendant le semestre académique sélectionné; les jours permis vont du lundi au samedi.
+  - Les types de séance sont cours, TD et TP. Chaque séance associe une classe, une matière avec professeur actif affecté, une salle, un jour et des heures de début/fin.
+  - La salle par défaut de la classe est présélectionnée, mais peut être remplacée.
+  - Les chevauchements sont refusés pour une même classe, un même professeur ou une même salle, dans le semestre et le jour concernés. Deux séances adjacentes sont permises.
+  - La matière doit appartenir à la classe retenue. Aucun lien n’est déduit entre le semestre académique (1–2) et le semestre de parcours des UE (1–6), car le cahier ne définit pas cette correspondance.
+  - Une matière déjà liée à une séance ne peut pas être déplacée vers une autre UE; un professeur affecté à une séance ne peut pas être modifié ou retiré. Les semestres et salles utilisés ne peuvent pas être supprimés.
+
 ## Points différés
 
 - Les affectations de fonctions/services administratifs ne sont pas modélisées comme des rôles. Une fois leur besoin détaillé dans le cahier, elles devront rester distinctes des rôles et permissions.

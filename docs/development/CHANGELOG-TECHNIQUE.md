@@ -835,3 +835,51 @@ Fonctionnel et vérifié : les matières d’une classe peuvent être affectées
 ### 5. État final
 
 Fonctionnel et vérifié : les effectifs sont filtrés par année sélectionnée et les indicateurs transversaux respectent les rôles directs/hérités et l’état actif. Aucune migration n’est nécessaire pour cette tranche; la base MySQL persistante n’a pas été modifiée.
+
+## Intervention : Planification hebdomadaire des séances M07 CU-28
+
+- Date : 2026-12-13
+- Version : non publiée
+- Module : M07 — Emploi du temps
+- Exigences concernées : CU-28; planifier une séance de cours, TD ou TP avec classe, matière/professeur, jour, heures et salle.
+- Statut : implémenté et validé par les tests fonctionnels ciblés et le build frontend.
+- Branche Git : `develop`
+- Tag associé : aucun.
+
+### 1. Travail effectué
+
+- Ajout du planning par semestre académique, avec création de séances répétées chaque semaine du lundi au samedi.
+- Validation du professeur actif affecté à une matière de la classe choisie; la salle par défaut est proposée et peut être remplacée.
+- Refus des chevauchements de classe, professeur ou salle, tout en permettant les séances adjacentes.
+- Protection des séances par rôle directeur académique et permission `timetable.manage`; les opérations concurrentes de planification verrouillent le semestre et les ressources concernées.
+- Protection des séances déjà planifiées contre la suppression des ressources et le déplacement de leur matière vers une autre UE.
+
+### 2. Fichiers créés
+
+- `app/Http/Controllers/Director/TeachingSessionController.php` — consultation et création transactionnelle des séances.
+- `app/Http/Requests/StoreTeachingSessionRequest.php` — validation des données et cohérence classe/matière/professeur.
+- `app/Models/TeachingSession.php` — modèle du créneau récurrent et ses relations.
+- `database/migrations/2026_12_13_175023_create_teaching_sessions_table.php` — stockage des séances et index de recherche/conflit.
+- `resources/js/Pages/Director/Timetable/Index.jsx` — filtre par semestre, formulaire et liste des séances.
+- `tests/Feature/Director/TeachingSessionControllerTest.php` — création, validation, conflits, permissions et protection des ressources planifiées.
+
+### 3. Fichiers modifiés
+
+- `app/Models/Semester.php`, `Room.php`, `SchoolClass.php` et `TeachingAssignment.php` — relations vers les séances.
+- `app/Http/Controllers/Director/AcademicStructureController.php` et `TeachingAssignmentController.php` — protection des ressources utilisées.
+- `app/Http/Controllers/Director/SubjectController.php` — empêche le déplacement d’une matière ayant des séances planifiées.
+- `routes/web.php` et `resources/js/Pages/Dashboard/Directeur.jsx` — routes protégées et accès au planning depuis le dashboard.
+- `docs/development/ARCHITECTURE.md`, `DECISIONS-TECHNIQUES.md` et `ROADMAP.md` — architecture, règles décidées et état d’avancement.
+
+### 4. Tests et vérifications
+
+- `php artisan test --compact tests/Feature/Director/TeachingSessionControllerTest.php` — réussi : 10 tests, 70 assertions.
+- `php artisan test --compact` — réussi : 98 tests, 721 assertions.
+- `npm run build` — réussi avec Vite 8.4.2.
+- `vendor/bin/pint --dirty --format agent` — réussi.
+- `php artisan route:list --name=timetable --no-ansi` — routes de consultation et création confirmées.
+- `git diff --check` — réussi.
+
+### 5. État final
+
+Le planning hebdomadaire M07 CU-28 est fonctionnel et vérifié sur SQLite. La migration a été créée mais n’a pas été exécutée sur la base MySQL locale. Le regroupement de classes et les autres fonctions du module M07 restent à réaliser. Aucun tag ni push n’a été effectué.

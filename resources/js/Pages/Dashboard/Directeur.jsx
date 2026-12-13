@@ -86,12 +86,20 @@ export default function DirecteurDashboard({
                                 detail={`${metrics.unassignedSubjectCount} sans professeur`}
                             />
                             <div className="flex items-center rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
-                                <Link
-                                    href={route('academic-structure.index')}
-                                    className="inline-flex rounded-md bg-gray-800 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                                >
-                                    Gérer la structure pédagogique
-                                </Link>
+                                <div className="flex flex-col items-start gap-3">
+                                    <Link
+                                        href={route('academic-structure.index')}
+                                        className="text-sm font-medium text-indigo-700 underline hover:text-indigo-900"
+                                    >
+                                        Gérer la structure pédagogique
+                                    </Link>
+                                    <Link
+                                        href={route('timetable.index')}
+                                        className="text-sm font-medium text-indigo-700 underline hover:text-indigo-900"
+                                    >
+                                        Planifier l’emploi du temps
+                                    </Link>
+                                </div>
                             </div>
                         </section>
 

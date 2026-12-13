@@ -8,7 +8,7 @@
 - Exigences concernées : vérification locale du formulaire, du suivi de candidature et de l’espace secrétariat.
 - Statut : implémenté et testé; données de démonstration ajoutées à la base locale.
 - Branche Git : `develop`
-- Commit associé : à associer après validation.
+- Commit associé : `4299c2f` (`feat(admissions): add local demo seeder`).
 - Tag associé : aucun.
 
 ### 1. Travail effectué

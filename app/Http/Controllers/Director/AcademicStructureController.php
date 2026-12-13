@@ -15,7 +15,10 @@ use App\Models\SchoolClass;
 use App\Models\Semester;
 use App\Models\Student;
 use App\Models\StudentEnrollment;
+use App\Models\TeachingAssignment;
 use App\Models\TeachingUnit;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -60,6 +63,44 @@ class AcademicStructureController extends Controller
                     'class_name' => $enrollment->schoolClass->formation->name.' — '.$enrollment->schoolClass->level,
                     'academic_year' => $enrollment->academicYear->label,
                     'enrolled_at' => $enrollment->enrolled_at->format('d/m/Y'),
+                ])
+                ->all(),
+            'professors' => User::query()
+                ->where('is_active', true)
+                ->where(function (Builder $query): void {
+                    $query->whereHas('roles', fn (Builder $roles): Builder => $roles
+                        ->where('name', 'professeur')
+                        ->where('guard_name', 'web'))
+                        ->orWhereHas('groups.roles', fn (Builder $roles): Builder => $roles
+                            ->where('name', 'professeur')
+                            ->where('guard_name', 'web'));
+                })
+                ->orderBy('name')
+                ->get(['id', 'name'])
+                ->map(fn (User $professor): array => [
+                    'id' => $professor->id,
+                    'name' => $professor->name,
+                ])
+                ->all(),
+            'teachingAssignments' => TeachingAssignment::query()
+                ->with([
+                    'subject:id,teaching_unit_id,name',
+                    'subject.teachingUnit:id,school_class_id,name,semester_number',
+                    'subject.teachingUnit.schoolClass:id,formation_id,level',
+                    'subject.teachingUnit.schoolClass.formation:id,name',
+                    'professor:id,name',
+                ])
+                ->orderBy('id')
+                ->get()
+                ->map(fn (TeachingAssignment $assignment): array => [
+                    'id' => $assignment->id,
+                    'subject_id' => $assignment->subject_id,
+                    'professor_id' => $assignment->professor_id,
+                    'subject_label' => $assignment->subject->name,
+                    'teaching_unit_label' => $assignment->subject->teachingUnit->name,
+                    'class_label' => $assignment->subject->teachingUnit->schoolClass->formation->name
+                        .' — '.$assignment->subject->teachingUnit->schoolClass->level,
+                    'professor_name' => $assignment->professor->name,
                 ])
                 ->all(),
             'success' => session('success'),

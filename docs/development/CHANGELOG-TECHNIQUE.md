@@ -744,3 +744,52 @@ Fonctionnel et vérifié : CU-24 permet de créer, modifier et supprimer les UE 
 Fonctionnel et vérifié : un étudiant peut être inscrit dans une classe pour une nouvelle année, sans doublon et sans modifier les années précédentes.
 
 À faire ensuite : M06 CU-26, affectation des matières aux professeurs par classe. Aucun tag ni push n’a été effectué pour cette intervention.
+
+## Intervention : Affectation des matières aux professeurs
+
+- Date : 2026-12-13
+- Version : non publiée
+- Module : M06 — Structure pédagogique
+- Exigence concernée : F-M06-06 / CU-26.
+- Statut : affectation modifiable d’un professeur par matière implémentée et vérifiée.
+- Décision métier : un professeur par matière/classe à la fois; un professeur peut recevoir plusieurs matières (DT-012).
+- Branche Git : `develop`
+- Tag associé : aucun.
+
+### 1. Travail effectué
+
+- Ajout du catalogue des affectations dans la page de structure pédagogique.
+- Ajout d’une table d’affectation avec une contrainte unique sur la matière; la classe est déterminée par l’UE parente.
+- Validation que le professeur sélectionné est un compte actif avec rôle direct ou hérité de professeur.
+- Modification et retrait de l’affectation; suppression d’une matière affectée refusée tant que son affectation existe.
+
+### 2. Fichiers créés
+
+- `app/Models/TeachingAssignment.php` — relation entre matière et compte professeur.
+- `app/Http/Requests/TeachingAssignmentRequest.php` — validation de l’unicité et du statut/rôle du compte.
+- `app/Http/Controllers/Director/TeachingAssignmentController.php` — création, modification et retrait d’une affectation.
+- `database/migrations/2026_12_13_171106_create_teaching_assignments_table.php` — clés étrangères restrictives et unicité matière.
+- `tests/Feature/Director/TeachingAssignmentControllerTest.php` — CRUD, unicité, compte actif, rôle direct ou hérité.
+
+### 3. Fichiers modifiés
+
+- `app/Models/Subject.php` et `app/Models/User.php` — relations vers l’affectation.
+- `app/Http/Controllers/Director/AcademicStructureController.php` — chargement groupé des professeurs et affectations.
+- `app/Http/Controllers/Director/SubjectController.php` — protection des matières affectées.
+- `routes/web.php` et `resources/js/Pages/Dashboard/StructurePedagogique.jsx` — routes protégées et interface.
+- `tests/Feature/Director/SubjectControllerTest.php` — protection contre la suppression d’une matière affectée.
+- Documentation d’architecture, décisions, feuille de route et changelogs.
+
+### 4. Tests et vérifications
+
+- `php artisan test --compact` — réussi : 84 tests, 592 assertions.
+- `npm run build` — réussi avec Vite 8.4.2.
+- `vendor/bin/pint --dirty --format agent` — réussi.
+- `php artisan route:list --name=academic-structure --no-ansi` — 26 routes de structure confirmées.
+- `git diff --check` — réussi.
+
+### 5. État final
+
+Fonctionnel et vérifié : les matières d’une classe peuvent être affectées à un professeur actif, puis réaffectées ou désaffectées par la direction.
+
+À faire ensuite : CU-27, tableau de bord du directeur. Aucun tag ni push n’a été effectué pour cette intervention.

@@ -78,6 +78,8 @@ function CatalogSection({
             <form onSubmit={submit} className="mt-4 space-y-4">
                 {fields.map((field) => {
                     const id = `${idPrefix}-${field.name}`;
+                    const options =
+                        typeof field.options === 'function' ? field.options(editingId) : field.options;
 
                     if (field.type === 'checkbox') {
                         return (
@@ -109,7 +111,7 @@ function CatalogSection({
                                     className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
                                 >
                                     <option value="">Choisir…</option>
-                                    {field.options.map((option) => (
+                                    {options.map((option) => (
                                         <option key={option.value} value={option.value}>
                                             {option.label}
                                         </option>
@@ -189,6 +191,8 @@ export default function StructurePedagogique({
     teachingUnits: rawTeachingUnits,
     students,
     enrollments,
+    professors,
+    teachingAssignments,
     success,
     errors,
 }) {
@@ -483,6 +487,48 @@ export default function StructurePedagogique({
                         deleteRoute="academic-structure.subjects.destroy"
                         describeItem={(subject) =>
                             `${subject.name} — ${subject.teaching_unit_label} — Coefficient ${subject.coefficient}`
+                        }
+                    />
+
+                    <CatalogSection
+                        title="Affectations aux professeurs"
+                        description={`${professors.length === 0 ? 'Aucun compte actif avec le rôle Professeur n’est disponible. ' : ''}Une matière d’une classe possède un seul professeur affecté; cette affectation peut être modifiée.`}
+                        idPrefix="teaching-assignment"
+                        fields={[
+                            {
+                                name: 'subject_id',
+                                label: 'Matière / classe',
+                                type: 'select',
+                                options: (editingId) =>
+                                    subjects
+                                        .filter((subject) =>
+                                            teachingAssignments.every(
+                                                (assignment) =>
+                                                    assignment.subject_id !== subject.id ||
+                                                    assignment.id === editingId,
+                                            ),
+                                        )
+                                        .map((subject) => ({
+                                            value: subject.id,
+                                            label: `${subject.name} — ${subject.teaching_unit_label}`,
+                                        })),
+                            },
+                            {
+                                name: 'professor_id',
+                                label: 'Professeur',
+                                type: 'select',
+                                options: professors.map((professor) => ({
+                                    value: professor.id,
+                                    label: professor.name,
+                                })),
+                            },
+                        ]}
+                        items={teachingAssignments}
+                        storeRoute="academic-structure.teaching-assignments.store"
+                        updateRoute="academic-structure.teaching-assignments.update"
+                        deleteRoute="academic-structure.teaching-assignments.destroy"
+                        describeItem={(assignment) =>
+                            `${assignment.subject_label} — ${assignment.class_label} — Professeur : ${assignment.professor_name}`
                         }
                     />
                 </div>

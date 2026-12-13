@@ -35,7 +35,7 @@
   - Chaque année possède au plus deux semestres numérotés 1 et 2, chacun avec ses dates, incluses dans celles de l’année.
   - Une formation possède un nom et un état de publication.
   - Une classe/niveau possède un libellé, appartient à une formation et possède un état de publication. Elle n’est pas liée directement à une année; l’année est sélectionnée séparément pour les candidatures/inscriptions.
-- Périmètre initial limité aux années/semestres et au catalogue formations/classes. Les salles sont maintenant couvertes par DT-009; les unités d’enseignement, matières, affectations et le tableau de bord académique restent à réaliser.
+- Périmètre initial limité aux années/semestres et au catalogue formations/classes. Les salles, UE, matières et affectations sont maintenant couvertes par DT-009 à DT-012; le tableau de bord académique reste à réaliser.
 
 ## DT-005 — Suivi et traitement des préinscriptions
 
@@ -121,6 +121,16 @@
   - Une réinscription dans une année ultérieure crée une nouvelle inscription; une inscription existante n’est ni déplacée ni supprimée dans l’interface CU-25.
   - L’admission conserve la création automatique de l’inscription initiale.
   - L’utilisateur indique 40 000 FCFA pour la première année et 20 000 FCFA pour la réinscription en deuxième année. CU-25 ne collecte ni ne comptabilise ces paiements; ils seront traités dans M10. Les tarifs des années ultérieures restent à préciser avant M10.
+
+## DT-012 — Affectation des matières aux professeurs M06 CU-26
+
+- Date : 2026-12-13
+- Statut : appliqué après confirmation de l’utilisateur.
+- Décision :
+  - Une matière rattachée à une classe a un seul professeur affecté à la fois; une affectation existante peut être modifiée ou retirée.
+  - Un professeur peut recevoir plusieurs matières.
+  - Seuls les comptes actifs ayant le rôle `professeur`, directement ou par héritage d’un groupe, peuvent être affectés.
+  - L’affectation pointe vers la matière; la classe est déterminée par l’UE à laquelle la matière appartient. Aucun historique de changements n’est stocké dans cette tranche.
 
 ## Points différés
 

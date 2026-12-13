@@ -71,6 +71,30 @@ class SubjectControllerTest extends TestCase
         $this->assertDatabaseCount('subjects', 0);
     }
 
+    public function test_subject_cannot_be_deleted_while_a_professor_is_assigned(): void
+    {
+        $this->actingAs($this->academicDirector());
+        $teachingUnit = $this->teachingUnit();
+        $subject = $teachingUnit->subjects()->create([
+            'name' => 'Algèbre',
+            'coefficient' => 2.00,
+        ]);
+        $professorRole = Role::create([
+            'name' => 'professeur',
+            'guard_name' => 'web',
+        ]);
+        $professor = User::factory()->create();
+        $professor->assignRole($professorRole);
+        $subject->teachingAssignment()->create(['professor_id' => $professor->id]);
+
+        $this->from(route('academic-structure.index'))
+            ->delete(route('academic-structure.subjects.destroy', $subject))
+            ->assertSessionHasErrors('catalog');
+
+        $this->assertModelExists($subject);
+        $this->assertDatabaseCount('teaching_assignments', 1);
+    }
+
     private function academicDirector(): User
     {
         $role = Role::create([

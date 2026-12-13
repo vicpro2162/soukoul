@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Subject extends Model
 {
@@ -23,5 +24,10 @@ class Subject extends Model
     public function teachingUnit(): BelongsTo
     {
         return $this->belongsTo(TeachingUnit::class);
+    }
+
+    public function teachingAssignment(): HasOne
+    {
+        return $this->hasOne(TeachingAssignment::class);
     }
 }

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\SubjectRequest;
 use App\Models\Subject;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Validation\ValidationException;
 
 class SubjectController extends Controller
 {
@@ -25,6 +26,12 @@ class SubjectController extends Controller
 
     public function destroy(Subject $subject): RedirectResponse
     {
+        if ($subject->teachingAssignment()->exists()) {
+            throw ValidationException::withMessages([
+                'catalog' => 'Retirez d’abord le professeur affecté à cette matière.',
+            ]);
+        }
+
         $subject->delete();
 
         return to_route('academic-structure.index')->with('success', 'Matière supprimée.');

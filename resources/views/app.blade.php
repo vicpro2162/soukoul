@@ -4,7 +4,9 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <title inertia>{{ config('app.name', 'Laravel') }}</title>
+        <meta name="theme-color" content="#123b2a">
+        <meta name="description" content="ESAG-NDE - Admission en ligne, suivi des dossiers et accès aux espaces numériques.">
+        <title inertia>ESAG-NDE</title>
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">

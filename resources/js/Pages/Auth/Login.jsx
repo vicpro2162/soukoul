@@ -23,7 +23,14 @@ export default function Login({ status, canResetPassword }) {
 
     return (
         <GuestLayout>
-            <Head title="Log in" />
+            <Head title="Connexion" />
+            <div className="mb-7">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#b48a35]">ESAG-NDE</p>
+                <h1 className="mt-2 text-2xl font-bold text-[#153428]">Accéder à mon espace</h1>
+                <p className="mt-2 text-sm leading-6 text-gray-600">
+                    Utilisez votre adresse e-mail ou votre matricule étudiant.
+                </p>
+            </div>
 
             {status && (
                 <div className="mb-4 text-sm font-medium text-green-600">
@@ -50,7 +57,7 @@ export default function Login({ status, canResetPassword }) {
                 </div>
 
                 <div className="mt-4">
-                    <InputLabel htmlFor="password" value="Password" />
+                    <InputLabel htmlFor="password" value="Mot de passe" />
 
                     <TextInput
                         id="password"
@@ -75,7 +82,7 @@ export default function Login({ status, canResetPassword }) {
                             }
                         />
                         <span className="ms-2 text-sm text-gray-600">
-                            Remember me
+                            Se souvenir de moi
                         </span>
                     </label>
                 </div>
@@ -86,12 +93,12 @@ export default function Login({ status, canResetPassword }) {
                             href={route('password.request')}
                             className="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
                         >
-                            Forgot your password?
+                            Mot de passe oublié ?
                         </Link>
                     )}
 
                     <PrimaryButton className="ms-4" disabled={processing}>
-                        Log in
+                        Se connecter
                     </PrimaryButton>
                 </div>
             </form>

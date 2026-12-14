@@ -49,7 +49,7 @@ export default function PreRegister({ academicYears, schoolClasses, status }) {
     };
 
     return (
-        <GuestLayout>
+        <GuestLayout wide>
             <Head title="Préinscription" />
 
             <div className="mb-6">
